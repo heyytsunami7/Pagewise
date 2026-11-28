@@ -2,23 +2,26 @@ import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
 import google from '../assets/google-logo.svg';
-
+import { validateForm } from '../utils/validateForm';
+import { loginSchema } from '../schemas/auth';
 const Login = () => {
   const login = useAuthStore((s) => s.login);
   const loginWithGoogle = useAuthStore((s) => s.loginWithGoogle);
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
   const location = useLocation();
   const navigate = useNavigate();
   const from = location.state?.from?.pathname || '/';
 
   const handleLogin = async (event) => {
     event.preventDefault();
-    const form = event.target;
-    const email = form.email.value;
-    const password = form.password.value;
+    const { data, errors } = validateForm(loginSchema, Object.fromEntries(new FormData(event.target)));
+    setFieldErrors(errors || {});
+    if (errors) return;
+    setError('');
 
     try {
-      await login(email, password);
+      await login(data.email, data.password);;
       alert("Login Successful");
       navigate(from, { replace: true });
     } catch (error) {
@@ -48,10 +51,12 @@ const Login = () => {
             <div className="divide-y divide-gray-200">
               <form onSubmit={handleLogin} className="py-8 text-base leading-6 space-y-4 text-gray-700 sm:text-lg sm:leading-7">
                 <div className="relative">
-                  <input id="email" name="email" type="text" className="peer h-10 w-full border-b-2 border-gray-300 text-gray-900 focus:outline-none focus:border-rose-600" placeholder="Email address" />
+                  <input id="email" name="email" type="text" aria-invalid={!!fieldErrors.email} aria-describedby={fieldErrors.email ? 'email-error' : undefined} className="peer h-10 w-full border-b-2 border-gray-300 text-gray-900 focus:outline-none focus:border-rose-600" placeholder="Email address" />
+                  {fieldErrors.email && <p id="email-error" className="text-red-600 text-sm">{fieldErrors.email}</p>}
                 </div>
                 <div className="relative">
-                  <input id="password" name="password" type="password" className="peer h-10 w-full border-b-2 border-gray-300 text-gray-900 focus:outline-none focus:border-rose-600" placeholder="Password" />
+                  <input id="password" name="password" type="password" aria-invalid={!!fieldErrors.password} aria-describedby={fieldErrors.password ? 'password-error' : undefined} className="peer h-10 w-full border-b-2 border-gray-300 text-gray-900 focus:outline-none focus:border-rose-600" placeholder="Password" />
+                  {fieldErrors.password && <p id="password-error" className="text-red-600 text-sm">{fieldErrors.password}</p>}
                 </div>
                 {error && <p className='text-red-600'>{error}</p>}
                 <p>If you don't have an account. Please <Link to="/sign-up" className="text-blue-600 underline">Sign Up</Link> Here</p>

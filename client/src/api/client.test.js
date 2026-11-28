@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { apiFetch, ApiError } from "./client";
+import { apiFetch, setTokenGetter, ApiError } from "./client";
 
 const reply = (body, status = 200) =>
     new Response(typeof body === "string" ? body : JSON.stringify(body), { status });
@@ -104,5 +104,45 @@ describe("apiFetch: errors", () => {
         fetchMock.mockRejectedValue(abort);
 
         await expect(apiFetch("/books")).rejects.toBe(abort);
+    });
+});
+
+
+describe("apiFetch: automatic token", () => {
+    const sentAuth = () => fetchMock.mock.calls[0][1].headers.Authorization;
+
+    beforeEach(() => {
+        fetchMock.mockResolvedValue(reply({}));
+    });
+
+    afterEach(() => {
+        setTokenGetter(async () => null);
+    });
+
+    it("attaches the token from the registered getter", async () => {
+        setTokenGetter(async () => "from-store");
+        await apiFetch("/cart");
+        expect(sentAuth()).toBe("Bearer from-store");
+    });
+
+    it("sends no Authorization header when there is no token", async () => {
+        setTokenGetter(async () => null);
+        await apiFetch("/books");
+        expect(sentAuth()).toBeUndefined();
+    });
+
+    it("lets an explicit token win over the getter", async () => {
+        setTokenGetter(async () => "from-store");
+        await apiFetch("/me", { token: "explicit" });
+        expect(sentAuth()).toBe("Bearer explicit");
+    });
+
+    it("still sends the request when the getter throws", async () => {
+        setTokenGetter(async () => {
+            throw new Error("token refresh failed");
+        });
+        await apiFetch("/books");
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+        expect(sentAuth()).toBeUndefined();
     });
 });

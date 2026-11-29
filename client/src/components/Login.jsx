@@ -4,6 +4,10 @@ import { useAuthStore } from '../store/authStore';
 import google from '../assets/google-logo.svg';
 import { validateForm } from '../utils/validateForm';
 import { loginSchema } from '../schemas/auth';
+// Optional shared demo account (a normal, non-admin user). The button shows only when both are set.
+const DEMO_EMAIL = import.meta.env.VITE_DEMO_EMAIL;
+const DEMO_PASSWORD = import.meta.env.VITE_DEMO_PASSWORD;
+
 const Login = () => {
   const login = useAuthStore((s) => s.login);
   const loginWithGoogle = useAuthStore((s) => s.loginWithGoogle);
@@ -26,6 +30,15 @@ const Login = () => {
       navigate(from, { replace: true });
     } catch (error) {
       setError("Email or Password is not correct");
+    }
+  };
+  const handleDemo = async () => {
+    setError('');
+    try {
+      await login(DEMO_EMAIL, DEMO_PASSWORD);
+      navigate(from, { replace: true });
+    } catch {
+      setError('The demo account is not available right now.');
     }
   };
 
@@ -67,6 +80,9 @@ const Login = () => {
             </div>
           </div>
           <hr />
+          {DEMO_EMAIL && DEMO_PASSWORD && (
+            <button type="button" onClick={handleDemo} className="bg-gray-800 text-white rounded-md px-6 py-2">Try the demo account</button>
+          )}
           <div className='flex w-full items-center flex-col mt-5 gap-3'>
             <button onClick={handleRegister}><img src={google} alt="" className='w-12 h-12 inline-block' />Login with Google</button>
           </div>
@@ -75,8 +91,9 @@ const Login = () => {
               onClick={() => navigate("/")}
               className='text-gray-500 underline hover:text-gray-800'
             >
-              Continue as Guest
+              Browse as guest
             </button>
+            <p className='text-sm text-gray-500 mt-1'>Browse the shop without an account. You need to log in to buy.</p>
           </div>
 
         </div>

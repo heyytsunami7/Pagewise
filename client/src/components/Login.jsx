@@ -25,7 +25,7 @@ const Login = () => {
     setError('');
 
     try {
-      await login(data.email, data.password);;
+      await login(data.email, data.password);
       alert("Login Successful");
       navigate(from, { replace: true });
     } catch (error) {
@@ -72,7 +72,7 @@ const Login = () => {
                   {fieldErrors.password && <p id="password-error" className="text-red-600 text-sm">{fieldErrors.password}</p>}
                 </div>
                 {error && <p className='text-red-600'>{error}</p>}
-                <p>If you don't have an account. Please <Link to="/sign-up" className="text-blue-600 underline">Sign Up</Link> Here</p>
+                <p>If you don&apos;t have an account. Please <Link to="/sign-up" className="text-blue-600 underline">Sign Up</Link> Here</p>
                 <div className="relative">
                   <button className="bg-blue-500 text-white rounded-md px-6 py-2">Login</button>
                 </div>

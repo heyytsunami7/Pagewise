@@ -1,7 +1,7 @@
 import React from 'react';
 import { useAuthStore } from '../store/authStore';
 import { useLocation, useNavigate } from 'react-router-dom';
-
+import toast from 'react-hot-toast';
 const Logout = () => {
     const logout = useAuthStore((s) => s.logout);
     const location = useLocation();
@@ -13,12 +13,12 @@ const Logout = () => {
         logout()
             .then(() => {
                 // Sign-out successful.
-                alert('You are now Signed Out');
+                toast.success('Signed out');
                 navigate(from, { replace: true });
             })
             .catch((error) => {
                 // An error happened.
-                console.error('Logout error:', error);
+                toast.error('Could not sign out. Try again.');
             });
     };
 

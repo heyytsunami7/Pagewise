@@ -1,7 +1,7 @@
 import React, { useState } from "react";
-import { Button,  Label, TextInput, Textarea } from "flowbite-react";
+import { Button, Label, TextInput, Textarea } from "flowbite-react";
 import { useAuthStore } from "../store/authStore";
-
+import toast from "react-hot-toast";
 const API = import.meta.env.VITE_API_URL;
 
 const UploadBooks = () => {
@@ -27,37 +27,37 @@ const UploadBooks = () => {
     setSelectedBookCategory(event.target.value);
   };
   //handle book Submission
-  const handleBookSubmit = (event)=>{
-   event.preventDefault();
-   const form = event.target;
-   const bookTitle = form.bookTitle.value;
-   const authorName = form.authorName.value;
-   const imageURL = form.imageURL.value;
-   const category = form.categoryName.value;
-   const bookDescription = form.bookDescription.value;
-   const bookPDFUrl = form.bookPDFUrl.value;
-   const bookObj ={
-     bookTitle,authorName,imageURL,category,bookDescription,bookPDFUrl 
+  const handleBookSubmit = (event) => {
+    event.preventDefault();
+    const form = event.target;
+    const bookTitle = form.bookTitle.value;
+    const authorName = form.authorName.value;
+    const imageURL = form.imageURL.value;
+    const category = form.categoryName.value;
+    const bookDescription = form.bookDescription.value;
+    const bookPDFUrl = form.bookPDFUrl.value;
+    const bookObj = {
+      bookTitle, authorName, imageURL, category, bookDescription, bookPDFUrl
     }
     console.log(bookObj)
     //send data to DB
     getToken().then(token => {
-      fetch(`${API}/upload-book`,{
-        method:"POST",
-        headers:{
+      fetch(`${API}/upload-book`, {
+        method: "POST",
+        headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(bookObj)
-      }).then(res=> res.json()).then(data =>{
+      }).then(res => res.json()).then(data => {
         //console.log(data)
-        alert("Book uploaded successfully !!")
+        toast.success("Book uploaded")
         form.reset();
       })
     })
   }
 
-  
+
   return (
     <div className="px-4 my-12">
       <h2 className="mb-8 text-3xl font-bold">Upload a Book</h2>

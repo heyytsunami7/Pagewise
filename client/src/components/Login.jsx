@@ -4,6 +4,7 @@ import { useAuthStore } from '../store/authStore';
 import google from '../assets/google-logo.svg';
 import { validateForm } from '../utils/validateForm';
 import { loginSchema } from '../schemas/auth';
+import toast from 'react-hot-toast';
 // Optional shared demo account (a normal, non-admin user). The button shows only when both are set.
 const DEMO_EMAIL = import.meta.env.VITE_DEMO_EMAIL;
 const DEMO_PASSWORD = import.meta.env.VITE_DEMO_PASSWORD;
@@ -26,7 +27,7 @@ const Login = () => {
 
     try {
       await login(data.email, data.password);
-      alert("Login Successful");
+      toast.success("Logged in");
       navigate(from, { replace: true });
     } catch (error) {
       setError("Email or Password is not correct");
@@ -45,7 +46,7 @@ const Login = () => {
   const handleRegister = async () => {
     try {
       await loginWithGoogle();
-      alert('Sign Up Successfully!!');
+      toast.success('Logged in');
       navigate(from, { replace: true });
     } catch (error) {
       setError(error.message);

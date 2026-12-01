@@ -1,14 +1,14 @@
 import React from 'react'
-import {useLoaderData,useParams} from "react-router-dom";
-import { Button,  Label, TextInput, Textarea } from "flowbite-react";
+import { useLoaderData, useParams } from "react-router-dom";
+import { Button, Label, TextInput, Textarea } from "flowbite-react";
 import { useState } from 'react';
 import { useAuthStore } from "../store/authStore";
-
+import toast from 'react-hot-toast';
 const API = import.meta.env.VITE_API_URL;
 
 const EditBooks = () => {
-  const {id} = useParams();
-  const {bookTitle,authorName,imageURL,category,bookDescription,bookPDFUrl} = useLoaderData();
+  const { id } = useParams();
+  const { bookTitle, authorName, imageURL, category, bookDescription, bookPDFUrl } = useLoaderData();
   const getToken = useAuthStore((s) => s.getToken);
 
   const bookCategories = [
@@ -32,36 +32,36 @@ const EditBooks = () => {
     setSelectedBookCategory(event.target.value);
   };
   //handle book Submission
-  const handleUpdate = (event)=>{
-   event.preventDefault();
-   const form = event.target;
-   const bookTitle = form.bookTitle.value;
-   const authorName = form.authorName.value;
-   const imageURL = form.imageURL.value;
-   const category = form.categoryName.value;
-   const bookDescription = form.bookDescription.value;
-   const bookPDFUrl = form.bookPDFUrl.value;
-   const UpdateBookObj ={
-     bookTitle,authorName,imageURL,category,bookDescription,bookPDFUrl 
+  const handleUpdate = (event) => {
+    event.preventDefault();
+    const form = event.target;
+    const bookTitle = form.bookTitle.value;
+    const authorName = form.authorName.value;
+    const imageURL = form.imageURL.value;
+    const category = form.categoryName.value;
+    const bookDescription = form.bookDescription.value;
+    const bookPDFUrl = form.bookPDFUrl.value;
+    const UpdateBookObj = {
+      bookTitle, authorName, imageURL, category, bookDescription, bookPDFUrl
     }
     //console.log(bookObj)
     //Update Book Data
     getToken().then(token => {
-      fetch(`${API}/book/${id}`,{
+      fetch(`${API}/book/${id}`, {
         method: "PATCH",
-        headers:{
-          "Content-Type":"application/json",
+        headers: {
+          "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(UpdateBookObj)
-      }).then(res=> res.json()).then(data =>{
+      }).then(res => res.json()).then(data => {
         //console.log(data)
-        alert("Book Updated Successfully !!")
+        toast.success("Book updated")
       })
     })
   }
 
-  
+
   return (
     <div className="px-4 my-12">
       <h2 className="mb-8 text-3xl font-bold">Update the Book Data</h2>

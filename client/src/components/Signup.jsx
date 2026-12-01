@@ -4,6 +4,8 @@ import { useAuthStore } from '../store/authStore';
 import google from '../assets/google-logo.svg';
 import { validateForm } from '../utils/validateForm';
 import { signupSchema } from '../schemas/auth';
+
+import toast from 'react-hot-toast';
 const Signup = () => {
   const signup = useAuthStore((s) => s.signup);
   const loginWithGoogle = useAuthStore((s) => s.loginWithGoogle);
@@ -26,7 +28,7 @@ const Signup = () => {
       const userCredential = await signup(data.email, data.password);
       // signed up
       const user = userCredential.user;
-      alert('Sign up Successfully !!');
+      toast.success('Account created')
       navigate(from, { replace: true });
     } catch (error) {
       const errorMessage = error.message;
@@ -38,7 +40,7 @@ const Signup = () => {
     try {
       const result = await loginWithGoogle();
       const user = result.user;
-      alert('Sign Up Successfully!!');
+      toast.success('Logged in')
       navigate(from, { replace: true });
     } catch (error) {
       const errorMessage = error.message;

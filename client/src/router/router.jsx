@@ -14,72 +14,72 @@ import Signup from "../components/Signup";
 import Login from "../components/Login";
 import PrivateRoute from "../PrivateRoute/PrivateRoute";
 import Logout from "../components/Logout";
-
+import AdminRoute from "../PrivateRoute/AdminRoute";
 const API = import.meta.env.VITE_API_URL;
 
 const router = createBrowserRouter([
-    {
-      path: "/",
-      element: <App/>,
-      children:[
-        {
-            path: "/",
-            element: <Home/>
-        },
-        {
-            path:"/shop",
-            element:<Shop/>
-        },
-        {
-            path:"/about",
-            element:<About/>
-        },
-        {
-            path:"/Blog",
-            element:<Blog/>
-        },
-        {
-          path:"/book/:id",
-          element:<PrivateRoute><SingleBook/></PrivateRoute>,
-          loader:({params}) => fetch(`${API}/book/${params.id}`)
-        }
-      ]
-    },
-    {
-      path: "/admin/dashboard",
-      element:<PrivateRoute><DashboardLayout/></PrivateRoute>,
-      children:[
-        {
-          path: "/admin/dashboard",
-          element: <Dashboard/>
-        },
-        {
-          path: "/admin/dashboard/upload",
-          element:<UploadBooks/>
-        },
-        {
-          path: "/admin/dashboard/manage",
-          element: <ManageBooks/>
-        },
-        {
-          path: "/admin/dashboard/edit-books/:id",
-          element: <EditBooks/>,
-          loader:({params}) => fetch(`${API}/book/${params.id}`)
-        }
-      ]
-    },
-     {
-      path: "/sign-up",
-      element: <Signup/>
-     },
-     {
-      path:"/login",
-      element: <Login/>
-     },
-     {
-      path:"logout",
-      element: <Logout/>
-     }
-  ]);
+  {
+    path: "/",
+    element: <App />,
+    children: [
+      {
+        path: "/",
+        element: <Home />
+      },
+      {
+        path: "/shop",
+        element: <Shop />
+      },
+      {
+        path: "/about",
+        element: <About />
+      },
+      {
+        path: "/Blog",
+        element: <Blog />
+      },
+      {
+        path: "/book/:id",
+        element: <PrivateRoute><SingleBook /></PrivateRoute>,
+        loader: ({ params }) => fetch(`${API}/book/${params.id}`)
+      }
+    ]
+  },
+  {
+    path: "/admin/dashboard",
+    element: <PrivateRoute><DashboardLayout /></PrivateRoute>,
+    children: [
+      {
+        path: "/admin/dashboard",
+        element: <AdminRoute><DashboardLayout /></AdminRoute>,
+      },
+      {
+        path: "/admin/dashboard/upload",
+        element: <UploadBooks />
+      },
+      {
+        path: "/admin/dashboard/manage",
+        element: <ManageBooks />
+      },
+      {
+        path: "/admin/dashboard/edit-books/:id",
+        element: <EditBooks />,
+        loader: ({ params }) => fetch(`${API}/book/${params.id}`)
+      }
+    ]
+  },
+  {
+    path: "/sign-up",
+    element: <Signup />
+  },
+  {
+    path: "/login",
+    element: <Login />
+  },
+  {
+    path: "logout",
+    element: <Logout />
+  }
+]);
 
 export default router;

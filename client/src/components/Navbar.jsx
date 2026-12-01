@@ -8,7 +8,7 @@ const Navbar = () => {
   const [isSticky, setIsSticky] = useState(false);
 
   const user = useAuthStore((s) => s.user);
-
+  const isAdmin = useAuthStore((s) => s.isAdmin);
   console.log(user)
 
   //toggle menu
@@ -35,7 +35,7 @@ const Navbar = () => {
     { link: "Home", path: "/" },
     { link: "About", path: "/about" },
     { link: "Shop", path: "/shop" },
-    { link: "Sell Your Book", path: "/admin/dashboard" },
+    ...(isAdmin ? [{ link: "Dashboard", path: "/admin/dashboard" }] : []),
     { link: "Blog", path: "/blog" },
   ]
   return (

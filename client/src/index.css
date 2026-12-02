@@ -39,3 +39,30 @@
   --foot: 8 6 5;
   --hard: 255 90 54;
 }
+
+
+/* Base styles from the Pagewise spec: page colours, body type, focus ring, smooth scrolling. */
+@layer base {
+  html {
+    background-color: rgb(var(--paper));
+    scroll-behavior: smooth;
+    scroll-padding-top: calc(76px + env(safe-area-inset-top, 0px));
+  }
+  body {
+    @apply bg-paper font-sans text-base text-ink overflow-x-hidden;
+    line-height: 1.55;
+  }
+  :focus-visible {
+    outline: 3px solid rgb(var(--acc));
+    outline-offset: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

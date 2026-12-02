@@ -1,3 +1,41 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Pagewise colour tokens, stored as "R G B" so Tailwind can add opacity (bg-paper/50).
+   Light is the default; the theme switch sets data-theme="dark" on <html>. */
+:root {
+  color-scheme: light;
+  --paper: 250 248 245;
+  --ink: 11 11 11;
+  --mute: 107 102 96;
+  --card: 255 255 255;
+  --tint: 241 236 228;
+  --pri: 255 90 54;
+  --acc: 255 90 54;
+  --hot: 217 66 31;
+  --peach: 255 210 196;
+  --apricot: 255 230 222;
+  --butter: 239 233 223;
+  --rim: 255 250 240;
+  --k: 11 11 11;
+  --c: 250 248 245;
+  --foot: 11 11 11;
+  --hard: 11 11 11;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: 23 18 15;
+  --ink: 246 239 229;
+  --mute: 181 169 156;
+  --card: 35 27 22;
+  --tint: 32 24 19;
+  --hot: 255 122 88;
+  --peach: 74 43 27;
+  --apricot: 56 35 26;
+  --butter: 46 35 24;
+  --rim: 106 76 55;
+  --foot: 8 6 5;
+  --hard: 255 90 54;
+}

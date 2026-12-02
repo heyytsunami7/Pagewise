@@ -2,6 +2,7 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App.jsx'
 import './index.css'
+import { useThemeStore } from "./store/themeStore.js"
 import "@fontsource-variable/outfit"
 import "@fontsource-variable/dm-sans"
 import "@fontsource-variable/dm-sans/wght-italic.css"
@@ -14,6 +15,8 @@ import { useAuthStore } from "./store/authStore.js"
 import { Toaster } from "react-hot-toast"
 // Start listening to Firebase login state once, before the first render.
 useAuthStore.getState().init()
+// Follow the system light/dark setting until the visitor picks one.
+useThemeStore.getState().init()
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <RouterProvider router={router} />

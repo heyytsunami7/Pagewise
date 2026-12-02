@@ -66,3 +66,17 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* While the theme switches, every colour fades. Skipped for people who prefer reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  html.theme-anim *,
+  html.theme-anim *::before,
+  html.theme-anim *::after {
+    transition:
+      background-color 0.35s,
+      border-color 0.35s,
+      color 0.35s,
+      fill 0.35s,
+      stroke 0.35s !important;
+  }
+}

@@ -45,3 +45,12 @@ export function buildTear({ layers, seed, side }) {
         };
     });
 }
+
+/**
+ * How far a tear has "opened", from 0 to 1, given where its middle sits on screen.
+ * 0 while it is at the bottom of the window, 1 once it reaches the top, so tears part as you scroll past.
+ */
+export function tearOpenness(centerY, viewportHeight) {
+    const progress = Math.max(0, Math.min(1, 1 - centerY / viewportHeight));
+    return Number(progress.toFixed(3));
+}

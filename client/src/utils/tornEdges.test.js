@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildTear, TEAR_WIDTH, TEAR_HEIGHT } from "./tornEdge";
+import { buildTear, tearOpenness, TEAR_WIDTH, TEAR_HEIGHT } from "./tornEdge";
 
 // The prototype's own tearBuild maths (Appendix D of the design spec), with the DOM parts removed.
 // buildTear must give exactly these paths.
@@ -96,5 +96,27 @@ describe("buildTear", () => {
         const bottomMoves = buildTear({ layers: ["peach", "apricot", "paper"], seed: 5, side: "bottom" }).map((s) => s.move);
         expect(bottomMoves).toEqual([-19.8, -9.9, 0]);
         expect(Object.is(bottomMoves[2], 0)).toBe(true); // 0, not -0
+    });
+});
+
+describe("tearOpenness", () => {
+    it("is 0 while the tear is at the bottom of the window or below it", () => {
+        expect(tearOpenness(800, 800)).toBe(0);
+        expect(tearOpenness(1200, 800)).toBe(0);
+    });
+
+    it("is 1 once the tear reaches the top of the window or goes above it", () => {
+        expect(tearOpenness(0, 800)).toBe(1);
+        expect(tearOpenness(-300, 800)).toBe(1);
+    });
+
+    it("grows evenly as the tear scrolls up", () => {
+        expect(tearOpenness(600, 800)).toBe(0.25);
+        expect(tearOpenness(400, 800)).toBe(0.5);
+        expect(tearOpenness(200, 800)).toBe(0.75);
+    });
+
+    it("rounds to three decimals, like the prototype", () => {
+        expect(tearOpenness(100, 300)).toBe(0.667);
     });
 });

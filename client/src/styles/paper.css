@@ -220,3 +220,57 @@
     font-size: 11.5px;
   }
 }
+
+
+/* ---- Shelf plank (spec 8): a wooden shelf under a book. Wider than its card by 14px each side. ---- */
+.plank {
+  position: relative;
+  z-index: 1;
+  display: block;
+  height: 18px;
+  margin: -2px -14px 14px;
+  border: 2px solid rgb(var(--ink));
+  border-top-color: rgba(255, 255, 255, 0.45);
+  background:
+    repeating-linear-gradient(91deg, rgba(0, 0, 0, 0.07) 0 2px, transparent 2px 11px),
+    linear-gradient(#3a3a3a, #0b0b0b);
+  box-shadow: 0 9px 14px -8px rgba(0, 0, 0, 0.5);
+}
+
+:root[data-theme="dark"] .plank {
+  border-color: rgba(246, 239, 229, 0.5);
+  background:
+    repeating-linear-gradient(91deg, rgba(255, 255, 255, 0.05) 0 2px, transparent 2px 11px),
+    linear-gradient(#4a2b1b, #1b110b);
+}
+
+/* ---- Dog-ear (spec 6.2): a folded top-left corner on a cover. Put `dogear` on the `relative`
+   wrapper around the cover. The fold is cut in the colour of the section behind it, so say which
+   section that is: nothing for the plain page, cutbg-tint on a tinted section, cutbg-foot on a dark one. ---- */
+.cutbg-tint {
+  --cutbg: rgb(var(--tint));
+}
+
+.cutbg-foot {
+  --cutbg: rgb(var(--foot));
+}
+
+.dogear::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 30px;
+  height: 30px;
+  z-index: 5;
+  pointer-events: none;
+  background: linear-gradient(135deg, var(--cutbg, rgb(var(--paper))) 50%, #e6dfd4 50%);
+  transition:
+    width 0.2s,
+    height 0.2s;
+}
+
+.dogear:hover::after {
+  width: 46px;
+  height: 46px;
+}

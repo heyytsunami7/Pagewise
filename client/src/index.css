@@ -1,7 +1,7 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
+@import "./styles/paper.css";
 /* Pagewise colour tokens, stored as "R G B" so Tailwind can add opacity (bg-paper/50).
    Light is the default; the theme switch sets data-theme="dark" on <html>. */
 :root {

@@ -1,0 +1,82 @@
+/* Paper and print effects from the Pagewise design spec. */
+
+/* Animated halftone dots (spec 6.1): orange riso dots that pulse, drift and wander.
+   Use <Halftone variant="hero" /> or <Halftone variant="footer" /> inside a relative section. */
+@property --dr {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 2px;
+}
+
+.halftone {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle, var(--dc) var(--dr), transparent calc(var(--dr) + 0.7px)) 0 0 / 16px 16px;
+  mask-size: 150% 150%, 150% 150%;
+  mask-repeat: no-repeat;
+  animation:
+    dotdrift 12s linear infinite,
+    dotwander 16s ease-in-out infinite alternate,
+    dotpulse 3.6s ease-in-out infinite;
+}
+
+.halftone-hero {
+  z-index: -1;
+  --dc: rgba(255, 90, 54, 0.55);
+  mask-image:
+    radial-gradient(circle at 88% 26%, #000 0, #000 10%, transparent 32%),
+    radial-gradient(circle at 10% 70%, #000 0, #000 9%, transparent 30%);
+}
+
+:root[data-theme="dark"] .halftone-hero {
+  --dc: rgba(255, 110, 72, 0.6);
+}
+
+/* The footer's dots run out of step with the hero's (negative delays). */
+.halftone-footer {
+  z-index: 1;
+  --dc: rgba(255, 90, 54, 0.38);
+  animation-delay: 0s, -8s, -1.8s;
+  mask-image:
+    radial-gradient(circle at 82% 30%, #000 0, #000 10%, transparent 36%),
+    radial-gradient(circle at 16% 72%, #000 0, #000 8%, transparent 32%);
+}
+
+/* Drift moves a whole number of 16px tiles, so the loop is seamless. */
+@keyframes dotdrift {
+  to {
+    background-position: 64px 32px;
+  }
+}
+
+/* The dots swell and shrink. */
+@keyframes dotpulse {
+  0%,
+  100% {
+    --dr: 1.3px;
+  }
+  50% {
+    --dr: 3.1px;
+  }
+}
+
+/* The two soft patches of dots slide around. */
+@keyframes dotwander {
+  0% {
+    mask-position: 30% 0%, 70% 100%;
+  }
+  50% {
+    mask-position: 60% 50%, 40% 40%;
+  }
+  100% {
+    mask-position: 40% 100%, 60% 0%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .halftone {
+    animation: none;
+    --dr: 2.4px;
+  }
+}

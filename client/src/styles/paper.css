@@ -80,3 +80,143 @@
     --dr: 2.4px;
   }
 }
+
+/* ---- Washi tape (spec 2.3) ---- */
+:root {
+  --wt1:
+    radial-gradient(circle, rgba(255, 255, 255, 0.75) 1.6px, transparent 2.2px) 0 0 / 9px 9px, rgba(255, 90, 54, 0.9);
+  --wt2: repeating-linear-gradient(90deg, rgba(255, 210, 196, 0.95) 0 7px, rgba(255, 230, 222, 0.95) 7px 14px);
+  --wt3:
+    linear-gradient(rgba(255, 255, 255, 0.4) 2px, transparent 2px) 0 0 / 9px 9px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.4) 2px, transparent 2px) 0 0 / 9px 9px, rgba(11, 11, 11, 0.86);
+}
+
+/* A strip of tape stuck across the top of a card. Use <span class="washi" aria-hidden="true"></span>
+   as a child of a `relative` card. washi-2 and washi-3 are the other two patterns (every card in
+   three uses a different one); washi-sm is the smaller size used on the hero's fanned covers. */
+.washi {
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  width: 78px;
+  height: 27px;
+  margin-left: -39px;
+  z-index: 6;
+  pointer-events: none;
+  transform: rotate(-5deg);
+  background: var(--wt1);
+  clip-path: polygon(
+    0 0,
+    3% 14%,
+    0 28%,
+    3% 42%,
+    0 56%,
+    3% 70%,
+    0 85%,
+    3% 100%,
+    100% 100%,
+    97% 86%,
+    100% 72%,
+    97% 58%,
+    100% 44%,
+    97% 30%,
+    100% 16%,
+    97% 0
+  );
+}
+
+.washi-2 {
+  background: var(--wt2);
+  transform: rotate(4deg);
+  left: 34%;
+}
+
+.washi-3 {
+  background: var(--wt3);
+  transform: rotate(-3deg);
+  left: 56%;
+}
+
+.washi-sm {
+  top: -12px;
+  width: 70px;
+  height: 24px;
+  margin-left: -35px;
+}
+
+/* ---- Rubber stamps (spec 8): New, Staff pick, Sold out ---- */
+.rstamp {
+  position: absolute;
+  z-index: 6;
+  pointer-events: none;
+  font: 900 15px/1 "Outfit Variable", system-ui, sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 5px 9px 4px;
+  border: 3px solid currentColor;
+  outline: 1.5px solid currentColor;
+  outline-offset: 2px;
+  border-radius: 4px;
+  mix-blend-mode: multiply;
+  filter: url(#rough);
+  opacity: 0.9;
+  transform: rotate(-9deg);
+  white-space: nowrap;
+}
+
+.rstamp-new {
+  color: #d9421f;
+  top: 14px;
+  left: 10px;
+}
+
+.rstamp-staff {
+  color: #0b0b0b;
+  bottom: 64px;
+  left: 8px;
+  transform: rotate(-6deg);
+}
+
+.rstamp-sold {
+  color: #0b0b0b;
+  top: 42%;
+  left: 50%;
+  font-size: 24px;
+  transform: translate(-50%, -50%) rotate(-14deg);
+}
+
+/* ---- Round price sticker (spec 8) ---- */
+.pst {
+  position: absolute;
+  right: -12px;
+  bottom: -16px;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: rgb(var(--pri));
+  color: rgb(var(--k));
+  border: 2.5px solid rgb(var(--k));
+  font: 900 13.5px/1 "Outfit Variable", system-ui, sans-serif;
+  letter-spacing: -0.02em;
+  transform: rotate(9deg);
+  outline: 2px dashed rgba(11, 11, 11, 0.55);
+  outline-offset: -7px;
+}
+
+/* On the hero's fanned covers the sticker sits at the top right instead. */
+.pst-fan {
+  right: -14px;
+  bottom: auto;
+  top: -18px;
+}
+
+@media (max-width: 700px) {
+  .pst-fan {
+    width: 50px;
+    height: 50px;
+    font-size: 11.5px;
+  }
+}

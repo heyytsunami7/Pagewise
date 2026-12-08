@@ -12,7 +12,7 @@ import "@fontsource/ibm-plex-mono/700.css"
 import { RouterProvider } from 'react-router-dom'
 import router from './router/router.jsx'
 import { useAuthStore } from "./store/authStore.js"
-import { Toaster } from "react-hot-toast"
+import Toaster from "./components/Toaster.jsx"
 // Start listening to Firebase login state once, before the first render.
 useAuthStore.getState().init()
 // Follow the system light/dark setting until the visitor picks one.

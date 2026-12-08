@@ -274,3 +274,27 @@
   width: 46px;
   height: 46px;
 }
+
+
+/* The "Added" pop on a small button when something goes into the cart (spec C4). */
+@keyframes pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.16) rotate(-3deg);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.pop {
+  animation: pop 0.5s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pop {
+    animation: none;
+  }
+}

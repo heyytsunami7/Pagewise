@@ -1,5 +1,5 @@
 import { Navigate, useLocation } from "react-router-dom"
-import { Spinner } from "flowbite-react"
+import Spinner from "@/components/ui/spinner"
 import { useAuthStore } from '../store/authStore'
 
 // Admin pages are for admins only. Wait for loading, so a refresh never flashes a redirect.
@@ -11,7 +11,7 @@ const AdminRoute = ({ children }) => {
     const location = useLocation()
 
     if (loading) {
-        return <div className="text-center"><Spinner aria-label="Loading" /></div>
+        return <div className="text-center"><Spinner /></div>
     }
     if (!user) {
         return <Navigate to="/login" state={{ from: location }} replace />

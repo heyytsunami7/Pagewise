@@ -369,3 +369,23 @@
 .scrap-cream::before {
   background: #faf8f5;
 }
+
+/* ---- The bag in the navbar's cart button wiggles on hover (spec C: cart hover). ---- */
+@keyframes wig {
+  25% {
+    transform: rotate(-14deg);
+  }
+  75% {
+    transform: rotate(12deg);
+  }
+}
+
+.wig:hover svg {
+  animation: wig 0.5s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wig:hover svg {
+    animation: none;
+  }
+}

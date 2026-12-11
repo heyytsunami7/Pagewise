@@ -26,7 +26,8 @@ describe("BookCard", () => {
     it("shows the title as a link to the book page, the author and the price", () => {
         show();
         expect(screen.getByRole("link", { name: "The Hobbit" }).getAttribute("href")).toBe("/book/65a1b2c3d4e5f60718293a4b");
-        expect(screen.getByText("J. R. R. Tolkien")).toBeTruthy();
+        // once under the card, once on the back of the flip card
+        expect(screen.getAllByText("J. R. R. Tolkien")).toHaveLength(2);
         // the visible price is the sticker (hidden from screen readers); the text copy is for them
         expect(screen.getAllByText("₹449")).toHaveLength(2);
     });
@@ -79,8 +80,55 @@ describe("BookCard", () => {
 
     it("draws a generated cover for a book without a picture", () => {
         show({ book: { ...book, coverUrl: undefined } });
-        // the cover's own title text is aria-hidden, so the only title a reader gets is the link
-        expect(screen.getAllByText("The Hobbit")).toHaveLength(2);
+        // the title is on the cover, on the back of the flip card and in the link; only the link is not aria-hidden
+        expect(screen.getAllByText("The Hobbit")).toHaveLength(3);
         expect(screen.getAllByRole("link")).toHaveLength(1);
+    });
+
+    it("puts a rank ribbon on a best seller", () => {
+        show({ rank: 3 });
+        expect(screen.getByRole("img", { name: "Rank 3" }).textContent).toBe("3");
+    });
+
+    it("has no ribbon without a rank", () => {
+        show();
+        expect(screen.queryByRole("img")).toBeNull();
+    });
+
+    it("stamps New and Staff pick on a book in stock", () => {
+        const { container } = show({ isNew: true, staffPick: true });
+        const stamps = [...container.querySelectorAll(".rstamp")].map((s) => s.textContent);
+        expect(stamps).toEqual(["New", "Staff pick"]);
+    });
+
+    it("stamps only Sold out on a sold-out book, whatever else is asked for", () => {
+        const { container } = show({ book: { ...book, stock: 0 }, isNew: true, staffPick: true });
+        expect([...container.querySelectorAll(".rstamp")].map((s) => s.textContent)).toEqual(["Sold out"]);
+    });
+
+    it("puts the blurb and author on the back of the flip card", () => {
+        const { container } = show({ book: { ...book, description: "A hobbit goes on a journey.", rating: 4.5 } });
+        expect(screen.getByText("A hobbit goes on a journey.")).toBeTruthy();
+        expect(screen.getByText("★ 4.5")).toBeTruthy();
+        // the whole cover link is hidden from screen readers, so the back face is not read as a second description
+        expect(container.querySelector("a[aria-hidden]").textContent).toContain("A hobbit goes on a journey.");
+    });
+
+    it("shows no rating line when the book has no rating", () => {
+        show();
+        expect(screen.queryByText(/★/)).toBeNull();
+    });
+
+    it("cuts the dog-ear in the colour of the section behind the card", () => {
+        const fold = (surface) => {
+            const { container } = show({ surface });
+            const classes = container.querySelector("a[aria-hidden]").className;
+            cleanup();
+            return classes;
+        };
+        expect(fold("page")).toContain("dogear");
+        expect(fold("page")).not.toContain("cutbg");
+        expect(fold("tint")).toContain("cutbg-tint");
+        expect(fold("dark")).toContain("cutbg-foot");
     });
 });

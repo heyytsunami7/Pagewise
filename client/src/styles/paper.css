@@ -430,3 +430,76 @@
     97% 0
   );
 }
+
+/* ---- Bookmark ribbon (spec 5.16): fixed down the right edge; Bookmark.jsx slides it down as you read. ---- */
+.bookmark {
+  position: fixed;
+  top: 0;
+  right: 4px;
+  z-index: 60;
+  display: block;
+  width: 20px;
+  height: calc(100vh - 22px);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  will-change: transform;
+  filter: drop-shadow(-2px 3px 2px rgba(0, 0, 0, 0.3));
+}
+
+.bookmark i {
+  display: block;
+  position: relative;
+  height: 100%;
+  background: #0b0b0b;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 11px), 0 100%);
+  transform-origin: 100% 50%;
+  transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+/* the orange ribbon, inset from the black outline */
+.bookmark i::before {
+  content: "";
+  position: absolute;
+  inset: 0 2px 2.5px;
+  background: rgb(var(--acc));
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 11px), 0 100%);
+  transition: background 0.3s;
+}
+
+/* the dashed stitch down the middle */
+.bookmark i::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 18px;
+  border-left: 1.5px dashed rgba(11, 11, 11, 0.38);
+}
+
+.bookmark:hover i {
+  transform: scaleX(1.35);
+}
+
+.bookmark:hover i::before {
+  background: #ff7a58;
+}
+
+@media (max-width: 700px) {
+  .bookmark {
+    width: 16px;
+    right: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bookmark i,
+  .bookmark i::before {
+    transition: none;
+  }
+
+  .bookmark:hover i {
+    transform: none;
+  }
+}

@@ -389,3 +389,44 @@
     animation: none;
   }
 }
+
+/* ---- Email ticket (spec 5.15): a cream strip with a half-circle notch bitten out of each end. ---- */
+.ticket {
+  -webkit-mask:
+    radial-gradient(circle 9px at 0 50%, #0000 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 9px at 100% 50%, #0000 97%, #000) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle 9px at 0 50%, #0000 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 9px at 100% 50%, #0000 97%, #000) right / 51% 100% no-repeat;
+}
+
+/* ---- Washi tape across the corner of the footer's stacked logo (spec 5.15). ---- */
+.washi-logo {
+  position: absolute;
+  top: 2px;
+  left: -22px;
+  z-index: 2;
+  width: 70px;
+  height: 22px;
+  pointer-events: none;
+  transform: rotate(-38deg);
+  background: var(--wt2);
+  clip-path: polygon(
+    0 0,
+    3% 14%,
+    0 28%,
+    3% 42%,
+    0 56%,
+    3% 70%,
+    0 85%,
+    3% 100%,
+    100% 100%,
+    97% 86%,
+    100% 72%,
+    97% 58%,
+    100% 44%,
+    97% 30%,
+    100% 16%,
+    97% 0
+  );
+}

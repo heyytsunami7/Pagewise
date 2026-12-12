@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
 import google from '../assets/google-logo.svg';
@@ -25,9 +25,7 @@ const Signup = () => {
     setError('');
 
     try {
-      const userCredential = await signup(data.email, data.password);
-      // signed up
-      const user = userCredential.user;
+      await signup(data.email, data.password);
       toast.success('Account created')
       navigate(from, { replace: true });
     } catch (error) {
@@ -38,8 +36,7 @@ const Signup = () => {
 
   const handleRegister = async () => {
     try {
-      const result = await loginWithGoogle();
-      const user = result.user;
+      await loginWithGoogle();
       toast.success('Logged in')
       navigate(from, { replace: true });
     } catch (error) {

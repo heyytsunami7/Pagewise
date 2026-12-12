@@ -10,9 +10,10 @@ const { createLimiters } = require("./middleware/rateLimit");
 const { notFoundHandler, errorHandler } = require("./middleware/error");
 const healthRouter = require("./routes/health");
 const meRouter = require("./routes/me");
+const homeRouter = require("./routes/home");
 const booksRouter = require("./routes/books");
 const adminBooksRouter = require("./routes/adminBooks");
-const homeRouter = require("./routes/home");
+
 /**
  * Builds the Express app from injected dependencies. It never connects to a database
  * or opens a port, so tests can import it freely.
@@ -40,12 +41,14 @@ function createApp({ config, getDb, verifyIdToken, logger }) {
   app.get("/", (req, res) => res.json({ name: "mern-book-store-api", ok: true }));
   app.use(healthRouter({ getDb }));
   app.use(meRouter({ getDb, auth }));
+  // before the books router: /books/featured must not be read as /books/:id
+  app.use(homeRouter({ getDb }));
   app.use(booksRouter({ getDb }));
   // Later commits mount more routers here.
   app.use(adminBooksRouter({ getDb, auth }));
   app.use(notFoundHandler);
   app.use(errorHandler);
-  app.use(homeRouter({ getDb }));
+
   return app;
 }
 

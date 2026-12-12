@@ -40,30 +40,36 @@ export default function Navbar({ cartCount = 0, onCartClick }) {
 
     return (
         <header className="sticky top-0 z-30 border-b-2.5 border-ink bg-paper pt-[env(safe-area-inset-top,0px)]">
-            <div className="mx-auto flex h-[68px] max-w-[1200px] items-center gap-[26px] px-6 lt700:h-auto lt700:flex-wrap lt700:gap-2.5 lt700:pb-3 lt700:pt-2.5">
-                <Link to="/" aria-label="Pagewise home" className="flex flex-none items-center">
-                    <img src={inkLogo} alt="" className="block h-[34px] w-auto dark:hidden" />
-                    <img src={creamLogo} alt="" className="hidden h-[34px] w-auto dark:block" />
-                </Link>
-                <nav aria-label="Main" className="flex gap-[22px] font-mono text-[13px] font-bold uppercase tracking-[.04em] lt1000:hidden">
-                    {MENU.map(({ label, to }) => (
-                        <Link
-                            key={label}
-                            to={to}
-                            className="relative transition-colors hover:text-acc after:absolute after:inset-x-0 after:-bottom-[7px] after:h-[3px] after:origin-left after:scale-x-0 after:bg-acc after:transition-transform after:duration-[250ms] hover:after:scale-x-100 motion-reduce:after:transition-none"
-                        >
-                            {label}
-                        </Link>
-                    ))}
-                </nav>
-                <NavSearch
-                    onSearch={search}
-                    defaultValue={params.get("q") ?? ""}
-                    className="ml-auto lt700:order-3 lt700:ml-0 lt700:max-w-none lt700:basis-full"
-                />
-                <ThemeToggle className="lt700:ml-auto" />
-                <CartButton count={cartCount} onClick={onCartClick} />
-                {!loading && <AccountMenu user={user} isAdmin={isAdmin} onLogout={logOut} />}
+            <div className="mx-auto flex h-[68px] max-w-[1200px] items-center justify-between gap-[72px] px-6 lt700:h-auto lt700:flex-wrap lt700:justify-start lt700:gap-2.5 lt700:pb-3 lt700:pt-2.5">
+                {/* left group: logo and menu. On a phone the groups dissolve (contents), so the wrapped row works as before. */}
+                <div className="flex min-w-0 items-center gap-[72px] lt700:contents">
+                    <Link to="/" aria-label="Pagewise home" className="flex flex-none items-center">
+                        <img src={inkLogo} alt="" className="block h-[34px] w-auto dark:hidden" />
+                        <img src={creamLogo} alt="" className="hidden h-[34px] w-auto dark:block" />
+                    </Link>
+                    <nav aria-label="Main" className="flex gap-7 font-mono text-[13px] font-bold uppercase tracking-[.04em] lt1000:hidden">
+                        {MENU.map(({ label, to }) => (
+                            <Link
+                                key={label}
+                                to={to}
+                                className="relative whitespace-nowrap transition-colors hover:text-acc after:absolute after:inset-x-0 after:-bottom-[7px] after:h-[3px] after:origin-left after:scale-x-0 after:bg-acc after:transition-transform after:duration-[250ms] hover:after:scale-x-100 motion-reduce:after:transition-none"
+                            >
+                                {label}
+                            </Link>
+                        ))}
+                    </nav>
+                </div>
+                {/* right group: search, theme, cart and account */}
+                <div className="flex min-w-0 flex-1 items-center justify-end gap-6 lt700:contents">
+                    <NavSearch
+                        onSearch={search}
+                        defaultValue={params.get("q") ?? ""}
+                        className="lt700:order-3 lt700:max-w-none lt700:basis-full"
+                    />
+                    <ThemeToggle className="lt700:ml-auto" />
+                    <CartButton count={cartCount} onClick={onCartClick} />
+                    {!loading && <AccountMenu user={user} isAdmin={isAdmin} onLogout={logOut} />}
+                </div>
             </div>
         </header>
     );

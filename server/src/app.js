@@ -12,6 +12,7 @@ const healthRouter = require("./routes/health");
 const meRouter = require("./routes/me");
 const booksRouter = require("./routes/books");
 const adminBooksRouter = require("./routes/adminBooks");
+const homeRouter = require("./routes/home");
 /**
  * Builds the Express app from injected dependencies. It never connects to a database
  * or opens a port, so tests can import it freely.
@@ -44,7 +45,7 @@ function createApp({ config, getDb, verifyIdToken, logger }) {
   app.use(adminBooksRouter({ getDb, auth }));
   app.use(notFoundHandler);
   app.use(errorHandler);
-
+  app.use(homeRouter({ getDb }));
   return app;
 }
 

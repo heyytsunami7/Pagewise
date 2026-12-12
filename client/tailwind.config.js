@@ -6,7 +6,6 @@ export default {
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
-    "node_modules/flowbite-react/**/*.{js,ts,jsx,tsx}"
   ],
   // The theme switch sets data-theme="dark" on <html>. Most colours flip through the variables;
   // dark: is only for the few things that change by more than colour.
@@ -70,5 +69,5 @@ export default {
       },
     },
   },
-  plugins: [require('flowbite/plugin')],
+  plugins: [],
 }

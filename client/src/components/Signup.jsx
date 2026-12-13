@@ -1,85 +1,124 @@
-import { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { useAuthStore } from '../store/authStore';
-import google from '../assets/google-logo.svg';
-import { validateForm } from '../utils/validateForm';
-import { signupSchema } from '../schemas/auth';
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
+import AuthShell from "@/components/auth/AuthShell";
+import BorrowerCard from "@/components/auth/BorrowerCard";
+import AuthField from "@/components/auth/AuthField";
+import PasswordField from "@/components/auth/PasswordField";
+import { GoogleButton, GuestLink, OrDivider } from "@/components/auth/AuthParts";
+import { Button } from "@/components/ui/button";
+import ErrorState from "@/components/ui/error-state";
+import { usePageTitle } from "@/hooks/usePageTitle";
+import { signupSchema } from "@/schemas/auth";
+import { useAuthStore } from "@/store/authStore";
+import { validateForm } from "@/utils/validateForm";
 
-import toast from 'react-hot-toast';
-const Signup = () => {
-  const signup = useAuthStore((s) => s.signup);
-  const loginWithGoogle = useAuthStore((s) => s.loginWithGoogle);
-  const [error, setError] = useState('');
-  const [fieldErrors, setFieldErrors] = useState({});
+// What to tell the visitor when Firebase refuses the sign-up. Anything else shows Firebase's own words.
+function signupProblem(error) {
+  if (error?.code === "auth/email-already-in-use") return "That email already has a card. Log in instead.";
+  if (error?.code === "auth/weak-password") return "Choose a stronger password.";
+  return error?.message || "We couldn't make your card. Try again.";
+}
 
-  const location = useLocation();
+// The sign-up page: a blank borrower's card (derived from Login v8). A good sign-up stamps the
+// card, then goes back to the page the visitor came from.
+export default function Signup() {
+  usePageTitle("Sign up");
+  const signup = useAuthStore((state) => state.signup);
+  const loginWithGoogle = useAuthStore((state) => state.loginWithGoogle);
   const navigate = useNavigate();
+  const location = useLocation();
+  const from = location.state?.from?.pathname || "/";
+  const form = useRef(null);
+  const [errors, setErrors] = useState({});
+  const [general, setGeneral] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [shaking, setShaking] = useState(false);
+  const [doneAs, setDoneAs] = useState("");
 
-  const from = location.state?.from?.pathname || '/';
+  useEffect(() => {
+    if (!doneAs) return undefined;
+    const timer = setTimeout(() => navigate(from, { replace: true }), 900);
+    return () => clearTimeout(timer);
+  }, [doneAs, navigate, from]);
 
-  const handleSignUp = async (event) => {
+  const fail = (message) => {
+    setGeneral(message);
+    setShaking(true);
+    setBusy(false);
+  };
+
+  async function submit(event) {
     event.preventDefault();
-    const { data, errors } = validateForm(signupSchema, Object.fromEntries(new FormData(event.target)));
-    setFieldErrors(errors || {});
-    if (errors) return;
-    setError('');
-
+    if (busy) return;
+    setGeneral("");
+    const { data, errors: found } = validateForm(signupSchema, Object.fromEntries(new FormData(form.current)));
+    setErrors(found || {});
+    if (found) {
+      setShaking(true);
+      form.current.elements[Object.keys(found)[0]]?.focus();
+      return;
+    }
+    setBusy(true);
     try {
       await signup(data.email, data.password);
-      toast.success('Account created')
-      navigate(from, { replace: true });
+      toast.success("Account created");
+      setDoneAs(data.email);
     } catch (error) {
-      const errorMessage = error.message;
-      setError(errorMessage);
+      fail(signupProblem(error));
     }
-  };
+  }
 
-  const handleRegister = async () => {
+  async function google() {
+    setGeneral("");
+    setBusy(true);
     try {
       await loginWithGoogle();
-      toast.success('Logged in')
-      navigate(from, { replace: true });
+      toast.success("Logged in");
+      setDoneAs("Google");
     } catch (error) {
-      const errorMessage = error.message;
-      setError(errorMessage);
+      fail(signupProblem(error));
     }
-  };
+  }
 
   return (
-    <div className="min-h-screen bg-gray-100 py-6 flex flex-col justify-center sm:py-12">
-      <div className="relative py-3 sm:max-w-xl sm:mx-auto">
-        <div className="absolute inset-0 bg-gradient-to-r from-blue-300 to-blue-600 shadow-lg transform -skew-y-6 sm:skew-y-0 sm:-rotate-6 sm:rounded-3xl"></div>
-        <div className="relative px-4 py-10 bg-white shadow-lg sm:rounded-3xl sm:p-20">
-          <div className="max-w-md mx-auto">
-            <div>
-              <h1 className="text-2xl font-semibold">Sign Up Form</h1>
-            </div>
-            <div className="divide-y divide-gray-200">
-              <form onSubmit={handleSignUp} className="py-8 text-base leading-6 space-y-4 text-gray-700 sm:text-lg sm:leading-7">
-                <div className="relative">
-                  <input id="email" name="email" type="text" aria-invalid={!!fieldErrors.email} aria-describedby={fieldErrors.email ? 'email-error' : undefined} className="peer h-10 w-full border-b-2 border-gray-300 text-gray-900 focus:outline-none focus:borer-rose-600" placeholder="Email address" />
-                  {fieldErrors.email && <p id="email-error" className="text-red-600 text-sm">{fieldErrors.email}</p>}
-                </div>
-                <div className="relative">
-                  <input id="password" name="password" type="password" aria-invalid={!!fieldErrors.password} aria-describedby={fieldErrors.password ? 'password-error' : undefined} className="peer h-10 w-full border-b-2 border-gray-300 text-gray-900 focus:outline-none focus:borer-rose-600" placeholder="Password" />
-                  {fieldErrors.password && <p id="password-error" className="text-red-600 text-sm">{fieldErrors.password}</p>}
-                </div>
-                {error && <p className="text-red-600">{error}</p>}
-                <p>If you have an account. Please <Link to="/login" className="text-blue-600 underline">Login </Link>   Here</p>
-                <div className="relative">
-                  <button className="bg-blue-500 text-white rounded-md px-6 py-2">Sign Up</button>
-                </div>
-              </form>
-            </div>
-          </div>
-          <hr />
-          <div className='flex w-full items-center flex-col mt-5 gap-3'>
-            <button onClick={handleRegister}><img src={google} alt="" className='w-12 h-12 inline-block' />Login with Google</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-};
+    <AuthShell
+      title={<>Take a card, <em className="wavy-hero">reader.</em></>}
+      lede="Make an account to check out, track your orders and keep your place on the shelf."
+      note="it only takes a minute"
+    >
+      <BorrowerCard
+        title="Sign up"
+        titleId="signup-title"
+        sub="Fill in the card to borrow, buy and keep your list."
+        stamp="Card issued"
+        stamped={Boolean(doneAs)}
+        shake={shaking}
+        onShakeEnd={() => setShaking(false)}
+      >
+        <form ref={form} onSubmit={submit} noValidate aria-labelledby="signup-title">
+          <AuthField id="email" name="email" label="Email address" type="email" autoComplete="email" inputMode="email" placeholder="you@example.com" error={errors.email} onChange={() => setGeneral("")} />
+          <PasswordField id="password" name="password" label="Password (6 or more characters)" autoComplete="new-password" placeholder="••••••••" error={errors.password} onChange={() => setGeneral("")} />
+          {general && <ErrorState title="Not stamped" message={general} className="mx-0 mb-[18px] mt-1 max-w-none dark:bg-white/40" />}
+          <p className="mb-5 mt-1 font-sans text-[15px] leading-[1.5]">
+            Already have a card?{" "}
+            <Link to="/login" state={location.state} className="border-b-2 border-current font-bold hover:text-[#b3311a]">
+              Log in here
+            </Link>
+            .
+          </p>
+          <Button type="submit" aria-busy={busy} className="w-full">
+            {doneAs ? "Stamped ✓" : busy ? "Making your card…" : <>Sign up &rarr;</>}
+          </Button>
+          <p role="status" className={doneAs ? "mt-2 font-sans text-[15px] font-semibold leading-[1.45]" : "sr-only"}>
+            {doneAs && `Account created for ${doneAs}. Taking you back to the shop…`}
+          </p>
+        </form>
 
-export default Signup;
+        <OrDivider />
+        <GoogleButton disabled={busy} onClick={google} />
+        <GuestLink />
+      </BorrowerCard>
+    </AuthShell>
+  );
+}

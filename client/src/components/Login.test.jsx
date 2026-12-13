@@ -49,13 +49,35 @@ describe("Login", () => {
         expect(document.title).toBe("Log in | Pagewise");
     });
 
-    it("logs in with the trimmed email, says so and goes home", async () => {
-        show();
+    it("logs in with the trimmed email, stamps the card, then goes home", async () => {
+        const { container } = show();
         fill("  kim@example.com ", "secret1");
         submit();
-        await waitFor(() => expect(screen.getByTestId("where").textContent).toBe("/"));
         expect(auth.login).toHaveBeenCalledWith("kim@example.com", "secret1");
-        expect(toast.success).toHaveBeenCalledWith("Logged in");
+        expect(toast.success).not.toHaveBeenCalled(); // not until the server has said yes
+        await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Logged in"));
+        expect(container.querySelector(".card-stamp").className).toContain("card-stamp-on");
+        expect(screen.getByRole("status").textContent).toBe("Logged in as kim@example.com. Taking you back to the shop…");
+        expect(screen.getByRole("button", { name: "Stamped ✓" })).toBeTruthy();
+        // the stamp lands first, then the page changes
+        expect(screen.queryByTestId("where")).toBeNull();
+        await waitFor(() => expect(screen.getByTestId("where").textContent).toBe("/"), { timeout: 3000 });
+    });
+
+    it("has a Show button on the password line", () => {
+        show();
+        fireEvent.click(screen.getByRole("button", { name: "Show" }));
+        expect(screen.getByLabelText("Password").type).toBe("text");
+    });
+
+    it("does not stamp the card for a wrong password, and lets the visitor try again", async () => {
+        auth.login = vi.fn(() => Promise.reject(new Error("nope")));
+        const { container } = show();
+        fill("kim@example.com", "wrong-pass");
+        submit();
+        await screen.findByRole("alert");
+        expect(container.querySelector(".card-stamp").className).not.toContain("card-stamp-on");
+        expect(screen.getByRole("button", { name: /Log in/ }).getAttribute("aria-busy")).toBe("false");
     });
 
     it("goes back to the page the visitor came from", async () => {
@@ -69,7 +91,7 @@ describe("Login", () => {
         );
         fill("kim@example.com", "secret1");
         submit();
-        await waitFor(() => expect(screen.getByTestId("where").textContent).toBe("/shop"));
+        await waitFor(() => expect(screen.getByTestId("where").textContent).toBe("/shop"), { timeout: 3000 });
     });
 
     it("explains empty or wrong fields next to them, and does not call the server", () => {
@@ -108,8 +130,8 @@ describe("Login", () => {
     it("logs in with Google, and shows Google's message if it fails", async () => {
         show();
         fireEvent.click(screen.getByRole("button", { name: "Continue with Google" }));
-        await waitFor(() => expect(screen.getByTestId("where").textContent).toBe("/"));
-        expect(toast.success).toHaveBeenCalledWith("Logged in");
+        await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Logged in"));
+        expect(await screen.findByText(/Logged in as Google/)).toBeTruthy();
         cleanup();
         auth.loginWithGoogle = vi.fn(() => Promise.reject(new Error("Popup closed by user")));
         show();

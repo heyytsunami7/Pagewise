@@ -4,12 +4,12 @@ import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import { MemoryRouter, Routes, Route, useLocation } from "react-router-dom";
 import Hero from "./Hero";
 
-const fetched = vi.hoisted(() => ({ calls: [], stats: null }));
-// stats come from the test; the fan's books are left empty here (HeroFan has its own tests)
+const fetched = vi.hoisted(() => ({ calls: [], stats: null, categories: null }));
+// stats and categories come from the test; the fan's books stay empty here (HeroFan has its own tests)
 vi.mock("@/hooks/useFetch", () => ({
     useFetch: (path, query) => {
         fetched.calls.push({ path, query });
-        const data = path === "/stats" ? fetched.stats : null;
+        const data = { "/stats": fetched.stats, "/categories": fetched.categories }[path] ?? null;
         return { data, error: null, loading: !data };
     },
 }));
@@ -33,6 +33,7 @@ afterEach(() => {
     cleanup();
     fetched.calls = [];
     fetched.stats = null;
+    fetched.categories = null;
 });
 
 describe("Hero", () => {
@@ -53,6 +54,13 @@ describe("Hero", () => {
     it("keeps the kicker short while the numbers load, and never invents any", () => {
         show();
         expect(screen.getByText(/Independent bookshop/).textContent).toBe("Independent bookshop");
+    });
+
+    it("shows the biggest categories as chips, and opens the shop on one", () => {
+        fetched.categories = { categories: [{ category: "Fiction", count: 40 }, { category: "Mystery", count: 31 }] };
+        show();
+        fireEvent.click(screen.getByRole("button", { name: "Mystery" }));
+        expect(screen.getByTestId("where").textContent).toBe("/shop?category=Mystery");
     });
 
     it("takes the search to the shop", () => {

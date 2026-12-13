@@ -7,7 +7,7 @@ import CartButton from "@/components/nav/CartButton";
 import NavSearch from "@/components/nav/NavSearch";
 import ThemeToggle from "@/components/nav/ThemeToggle";
 import { useAuthStore } from "@/store/authStore";
-
+import { shopSearchPath } from "@/utils/shopQuery";
 // Shop is the real catalogue page; the rest jump to sections of the home page.
 const MENU = [
     { label: "Shop", to: "/shop" },
@@ -31,7 +31,7 @@ export default function Navbar({ cartCount = 0, onCartClick }) {
     const loading = useAuthStore((state) => state.loading);
     const logout = useAuthStore((state) => state.logout);
 
-    const search = (q) => navigate(q ? `/shop?q=${encodeURIComponent(q)}` : "/shop");
+    const search = (q) => navigate(shopSearchPath(q));
     const logOut = () =>
         logout().then(
             () => toast.success("Logged out"),

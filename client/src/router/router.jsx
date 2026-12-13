@@ -1,5 +1,6 @@
-import { createBrowserRouter, Navigate } from "react-router-dom";
+import { createBrowserRouter } from "react-router-dom";
 import App from "../App";
+import Home from "../home/Home";
 import Shop from "../shop/Shop";
 import SingleBook from "../shop/SingleBook";
 import Signup from "../components/Signup";
@@ -18,8 +19,7 @@ const router = createBrowserRouter([
         // pathless: it only gives every public page the same errorElement, shown inside the layout
         errorElement: <ErrorPage />,
         children: [
-          // until the new home page exists, the front door is the shop
-          { path: "/", element: <Navigate to="/shop" replace /> },
+          { path: "/", element: <Home /> },
           { path: "/shop", element: <Shop /> },
           // public: the API lets guests read any book
           { path: "/book/:id", element: <SingleBook />, loader: bookLoader },

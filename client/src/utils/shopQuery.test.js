@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { readShopParams, shopApiQuery, withShopParams, PAGE_SIZE } from "./shopQuery";
+import { readShopParams, shopApiQuery, shopSearchPath, withShopParams, PAGE_SIZE } from "./shopQuery";
 
 const read = (query) => readShopParams(new URLSearchParams(query));
 const change = (query, changes) => withShopParams(new URLSearchParams(query), changes).toString();
@@ -88,5 +88,17 @@ describe("withShopParams", () => {
 
     it("cleans a hand-edited address as it goes", () => {
         expect(change("category=Nonsense&page=abc&utm_source=x", { sort: "title" })).toBe("sort=title");
+    });
+});
+
+
+describe("shopSearchPath", () => {
+    it("sends a search to the shop with the text safely encoded", () => {
+        expect(shopSearchPath("dracula")).toBe("/shop?q=dracula");
+        expect(shopSearchPath("jane austen & co")).toBe("/shop?q=jane%20austen%20%26%20co");
+    });
+
+    it("goes to the plain shop for an empty search", () => {
+        expect(shopSearchPath("")).toBe("/shop");
     });
 });

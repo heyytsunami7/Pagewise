@@ -61,3 +61,9 @@ export function withShopParams(params, changes) {
     if (next.page > 1) out.set("page", String(next.page));
     return out;
 }
+
+
+// Where a search box sends the visitor: /shop?q=dracula, or the plain /shop for an empty box.
+export function shopSearchPath(q) {
+    return q ? `/shop?q=${encodeURIComponent(q)}` : "/shop";
+}

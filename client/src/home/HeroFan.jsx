@@ -1,108 +1,68 @@
-// @vitest-environment jsdom
-import { describe, it, expect, vi, afterEach } from "vitest";
-import { render, screen, cleanup } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
-import HeroFan from "./HeroFan";
+import { Link } from "react-router-dom";
+import BookCover from "@/components/book/BookCover";
+import PriceTag from "@/components/PriceTag";
+import { useFetch } from "@/hooks/useFetch";
+import { formatPrice } from "@/utils/formatPrice";
+import { cn } from "@/lib/utils";
 
-const fetched = vi.hoisted(() => ({ calls: [], data: null }));
-vi.mock("@/hooks/useFetch", () => ({
-    useFetch: (path, query) => {
-        fetched.calls.push({ path, query });
-        return { data: fetched.data, error: null, loading: !fetched.data };
-    },
-}));
+// How far each cover tips and sinks, by its distance from the middle one (spec 5.2): the middle
+// cover stands up straight, the next ones tip 11 degrees, the outer ones 22.
+const DROP = [0, 24, 70];
+const LIFT = [5, 2, 1]; // stacking order: the middle cover is on top
+const WASHI = ["", "washi-2", "washi-3"];
 
-afterEach(() => {
-    cleanup();
-    fetched.calls = [];
-    fetched.data = null;
-});
+/**
+ * A hand of fanned book covers under the hero search (spec 5.2): the shop's featured books.
+ * Hovering or tabbing to a cover lifts it and shows a black tag with its title and price; a click
+ * opens the book. The middle cover wears a "Staff pick" stamp and its price sticker.
+ * It shows nothing while the books load or if there are none.
+ */
+export default function HeroFan() {
+    const { data } = useFetch("/books/featured", { limit: 5 });
+    const books = data?.books ?? [];
+    if (books.length === 0) return null;
 
-const book = (n) => ({
-    _id: `65a1b2c3d4e5f60718293a0${n}`,
-    title: `Book ${n}`,
-    authors: ["An Author"],
-    pricePaise: 44900 + n * 100,
-    stock: 10,
-});
-const show = (count) => {
-    fetched.data = { books: Array.from({ length: count }, (_, i) => book(i + 1)) };
-    return render(
-        <MemoryRouter>
-            <HeroFan />
-        </MemoryRouter>,
+    const middle = (books.length - 1) / 2;
+    return (
+        <div className="relative mt-3.5 h-[360px] lt700:h-[300px]">
+            {books.map((book, i) => {
+                const offset = i - middle;
+                const steps = Math.min(2, Math.round(Math.abs(offset)));
+                const isMiddle = Math.round(offset) === 0 && Math.abs(offset) < 0.5;
+                const price = formatPrice(book.pricePaise);
+                return (
+                    <Link
+                        key={book._id}
+                        to={`/book/${book._id}`}
+                        aria-label={`${book.title}, ${price}`}
+                        style={{ "--r": `${offset * 11}deg`, "--y": `${DROP[steps]}px`, zIndex: LIFT[steps] }}
+                        className={cn(
+                            "group absolute bottom-[18px] left-1/2 -ml-[100px] block w-[200px] origin-[50%_160%] outline-offset-8 lt700:-ml-[68px] lt700:bottom-0 lt700:w-[136px]",
+                            "transition-transform duration-[350ms] ease-[cubic-bezier(.3,1.4,.5,1)] motion-reduce:transition-none",
+                            "[transform:translateY(var(--y))_rotate(var(--r))]",
+                            "hover:!z-[9] hover:[transform:translateY(calc(var(--y)-40px))_rotate(var(--r))]",
+                            "focus-visible:!z-[9] focus-visible:[transform:translateY(calc(var(--y)-40px))_rotate(var(--r))]",
+                        )}
+                    >
+                        <span aria-hidden="true" className={cn("washi", WASHI[i % 3 === 2 ? 2 : i % 2 === 1 ? 1 : 0])} />
+                        <BookCover book={book} decorative />
+                        {isMiddle && (
+                            <>
+                                <span aria-hidden="true" className="rstamp rstamp-staff !bottom-auto left-3 top-[34%]">
+                                    Staff pick
+                                </span>
+                                <PriceTag paise={book.pricePaise} variant="sticker" className="pst-fan" />
+                            </>
+                        )}
+                        <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute -top-[34px] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-pill bg-k px-3 py-1 font-display text-[13px] font-bold leading-[normal] text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100"
+                        >
+                            {book.title} · {price} · View →
+                        </span>
+                    </Link>
+                );
+            })}
+        </div>
     );
-};
-
-describe("HeroFan", () => {
-    it("asks for five featured books", () => {
-        show(5);
-        expect(fetched.calls[0]).toEqual({ path: "/books/featured", query: { limit: 5 } });
-    });
-
-    it("shows nothing while loading, or when there are no featured books", () => {
-        const { container } = render(
-            <MemoryRouter>
-                <HeroFan />
-            </MemoryRouter>,
-        );
-        expect(container.firstChild).toBeNull();
-        cleanup();
-        expect(show(0).container.firstChild).toBeNull();
-    });
-
-    it("makes each cover a link to its book, named by title and price", () => {
-        show(5);
-        const links = screen.getAllByRole("link");
-        expect(links).toHaveLength(5);
-        expect(links[0].getAttribute("aria-label")).toBe("Book 1, ₹450");
-        expect(links[0].getAttribute("href")).toBe("/book/65a1b2c3d4e5f60718293a01");
-    });
-
-    it("tips the covers from -22 to +22 degrees and sinks the outer ones", () => {
-        show(5);
-        const styles = screen.getAllByRole("link").map((link) => [link.style.getPropertyValue("--r"), link.style.getPropertyValue("--y"), link.style.zIndex]);
-        expect(styles).toEqual([
-            ["-22deg", "70px", "1"],
-            ["-11deg", "24px", "2"],
-            ["0deg", "0px", "5"],
-            ["11deg", "24px", "2"],
-            ["22deg", "70px", "1"],
-        ]);
-    });
-
-    it("puts the Staff pick stamp and the price sticker on the middle cover only", () => {
-        const { container } = show(5);
-        const links = screen.getAllByRole("link");
-        expect(container.querySelectorAll(".rstamp")).toHaveLength(1);
-        expect(links[2].querySelector(".rstamp").textContent).toBe("Staff pick");
-        expect(container.querySelectorAll(".pst")).toHaveLength(1);
-        expect(links[2].querySelector(".pst").textContent).toBe("₹452");
-    });
-
-    it("has a tag with the title and price for the hover", () => {
-        show(5);
-        expect(screen.getByText("Book 3 · ₹452 · View →")).toBeTruthy();
-    });
-
-    it("still makes a sensible fan from fewer books", () => {
-        const { container } = show(3);
-        const rotations = screen.getAllByRole("link").map((link) => link.style.getPropertyValue("--r"));
-        expect(rotations).toEqual(["-11deg", "0deg", "11deg"]);
-        expect(container.querySelectorAll(".rstamp")).toHaveLength(1);
-        cleanup();
-        const one = show(1);
-        expect(one.container.querySelectorAll(".rstamp")).toHaveLength(1);
-    });
-
-    it("gives the covers different washi tape", () => {
-        const { container } = show(5);
-        expect([...container.querySelectorAll(".washi")].map((tape) => tape.className)).toEqual([
-            "washi",
-            "washi washi-2",
-            "washi washi-3",
-            "washi washi-2",
-            "washi",
-        ]);
-    });
-});
+}

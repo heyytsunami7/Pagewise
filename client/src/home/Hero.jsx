@@ -11,13 +11,11 @@ import { shopSearchPath } from "@/utils/shopQuery";
 
 /**
  * The top of the home page, "Prologue" (spec 5.2): a tinted page of contour lines and drifting
- * dots with a welcome, the search bar, the shop's real numbers in the kicker, its biggest
- * categories as chips and a fan of featured covers.
+ * dots with a welcome, the search bar, the shop's real book count in the kicker (stats is the
+ * answer of GET /stats, or nothing yet), its biggest categories as chips and a fan of featured covers.
  */
-export default function Hero() {
+export default function Hero({ stats }) {
     const navigate = useNavigate();
-    // real counts from the shop; the kicker simply stays short while they load or if they fail
-    const { data: stats } = useFetch("/stats");
     const { data: categories } = useFetch("/categories");
 
     return (

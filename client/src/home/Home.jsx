@@ -1,8 +1,18 @@
 import Hero from "@/home/Hero";
+import TrustStrip from "@/home/TrustStrip";
+import { useFetch } from "@/hooks/useFetch";
 import { usePageTitle } from "@/hooks/usePageTitle";
 
-// The home page. More sections are added under the hero as they are built.
+// The home page. More sections are added under the trust strip as they are built.
 export default function Home() {
     usePageTitle();
-    return <Hero />;
+    // one request for the shop's real numbers, shared by the sections that quote them
+    const { data: stats } = useFetch("/stats");
+
+    return (
+        <>
+            <Hero stats={stats} />
+            <TrustStrip stats={stats} />
+        </>
+    );
 }

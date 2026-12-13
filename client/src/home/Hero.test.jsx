@@ -4,12 +4,12 @@ import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import { MemoryRouter, Routes, Route, useLocation } from "react-router-dom";
 import Hero from "./Hero";
 
-const fetched = vi.hoisted(() => ({ calls: [], stats: null, categories: null }));
-// stats and categories come from the test; the fan's books stay empty here (HeroFan has its own tests)
+const fetched = vi.hoisted(() => ({ calls: [], categories: null }));
+// the categories come from the test; the fan's books stay empty here (HeroFan has its own tests)
 vi.mock("@/hooks/useFetch", () => ({
     useFetch: (path, query) => {
         fetched.calls.push({ path, query });
-        const data = { "/stats": fetched.stats, "/categories": fetched.categories }[path] ?? null;
+        const data = { "/categories": fetched.categories }[path] ?? null;
         return { data, error: null, loading: !data };
     },
 }));
@@ -19,11 +19,11 @@ function Where() {
     return <p data-testid="where">{pathname + search}</p>;
 }
 
-const show = () =>
+const show = (stats) =>
     render(
         <MemoryRouter>
             <Routes>
-                <Route path="/" element={<Hero />} />
+                <Route path="/" element={<Hero stats={stats} />} />
                 <Route path="*" element={<Where />} />
             </Routes>
         </MemoryRouter>,
@@ -32,7 +32,6 @@ const show = () =>
 afterEach(() => {
     cleanup();
     fetched.calls = [];
-    fetched.stats = null;
     fetched.categories = null;
 });
 
@@ -45,13 +44,11 @@ describe("Hero", () => {
     });
 
     it("puts the shop's real book count in the kicker", () => {
-        fetched.stats = { books: 250, categories: 10, freeToRead: 38 };
-        show();
-        expect(fetched.calls.map((call) => call.path)).toContain("/stats");
+        show({ books: 250, categories: 10, freeToRead: 38 });
         expect(screen.getByText(/Independent bookshop/).textContent).toBe("Independent bookshop · 250 books on the shelf");
     });
 
-    it("keeps the kicker short while the numbers load, and never invents any", () => {
+    it("keeps the kicker short without the numbers, and never invents any", () => {
         show();
         expect(screen.getByText(/Independent bookshop/).textContent).toBe("Independent bookshop");
     });

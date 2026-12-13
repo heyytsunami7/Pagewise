@@ -2,6 +2,7 @@ import { useNavigate } from "react-router-dom";
 import Contours from "@/components/Contours";
 import Halftone from "@/components/Halftone";
 import MarginNote from "@/components/MarginNote";
+import HeroFan from "@/home/HeroFan";
 import HeroSearch from "@/home/HeroSearch";
 import { useFetch } from "@/hooks/useFetch";
 import { HERO_CONTOURS } from "@/utils/contours";
@@ -9,7 +10,7 @@ import { shopSearchPath } from "@/utils/shopQuery";
 
 /**
  * The top of the home page, "Prologue" (spec 5.2): a tinted page of contour lines and drifting
- * dots with a welcome, the search bar, and the shop's real numbers in the kicker.
+ * dots with a welcome, the search bar, the shop's real numbers in the kicker and a fan of featured covers.
  */
 export default function Hero() {
     const navigate = useNavigate();
@@ -17,7 +18,7 @@ export default function Hero() {
     const { data: stats } = useFetch("/stats");
 
     return (
-        <section className="relative isolate overflow-hidden bg-tint pb-16 pt-16 text-center lt700:pt-11">
+        <section className="relative isolate overflow-hidden bg-tint pb-2 pt-16 text-center lt700:pt-11">
             <Contours preset={HERO_CONTOURS} className="-z-10" />
             <Halftone variant="hero" />
             <div className="relative mx-auto max-w-wrap px-6">
@@ -37,6 +38,7 @@ export default function Hero() {
                         psst: try &quot;cosy mystery&quot;
                     </MarginNote>
                 </div>
+                <HeroFan />
             </div>
         </section>
     );

@@ -138,16 +138,19 @@ Base URL locally: `http://localhost:3001`. Send the Firebase ID token as
 `Authorization: Bearer <token>` on routes marked **login** or **admin**. Errors use the
 shape in "Errors" below. Every route is rate limited (300 requests per 15 minutes per IP).
 
-### Public
-
-| Method | Path                 | Response                                                                     |
-| ------ | -------------------- | ---------------------------------------------------------------------------- |
-| GET    | `/`                  | `{ "name": "mern-book-store-api", "ok": true }`                              |
-| GET    | `/health`            | `{ "ok": true, "db": true }`, or 503 `{ "ok": false, "db": false }`          |
-| GET    | `/books`             | `{ books, total, page, limit, totalPages }`                                  |
-| GET    | `/books/suggest?q=`  | `{ suggestions: [{ _id, title, coverUrl }] }` (up to 8, needs 2+ characters) |
-| GET    | `/books/:id`         | `{ book }`, or 404 if missing or archived                                    |
-| GET    | `/books/:id/related` | `{ books }` (same author first, then same category, up to 6)                 |
+| Method | Path                         | Response                                                                               |
+| ------ | ---------------------------- | -------------------------------------------------------------------------------------- |
+| GET    | `/`                          | `{ "name": "mern-book-store-api", "ok": true }`                                        |
+| GET    | `/health`                    | `{ "ok": true, "db": true }`, or 503 `{ "ok": false, "db": false }`                    |
+| GET    | `/books`                     | `{ books, total, page, limit, totalPages }`                                            |
+| GET    | `/books/featured?limit=`     | `{ books }` the hand-picked books (limit 1 to 24, default 12)                          |
+| GET    | `/books/new?limit=`          | `{ books }` the newest books (limit 1 to 24, default 8)                                |
+| GET    | `/books/best-sellers?limit=` | `{ books }` ranked by copies sold, topped up with featured and new (default 8)         |
+| GET    | `/books/suggest?q=`          | `{ suggestions: [{ _id, title, coverUrl }] }` (up to 8, needs 2+ characters)           |
+| GET    | `/books/:id`                 | `{ book }`, or 404 if missing or archived                                              |
+| GET    | `/books/:id/related`         | `{ books }` (same author first, then same category, up to 6)                           |
+| GET    | `/categories`                | `{ categories: [{ category, count }] }` all ten categories, with their number of books |
+| GET    | `/stats`                     | `{ books, categories, freeToRead }` real counts for the home page                      |
 
 `GET /books` query parameters (unknown keys are rejected with 400):
 

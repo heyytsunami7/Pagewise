@@ -66,6 +66,7 @@ export default {
         lt900: { max: "900px" },
         lt700: { max: "700px" },
         lt560: { max: "560px" },
+        lt520: { max: "520px" },
       },
     },
   },

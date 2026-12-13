@@ -62,3 +62,16 @@ export const FOOTER_CONTOURS = {
         [-40, 620, 7],
     ],
 };
+
+
+// Behind the login and sign-up pages (Login v8).
+export const AUTH_CONTOURS = {
+    seed: 71,
+    width: 1440,
+    height: 900,
+    centers: [
+        [1300, 140, 12],
+        [120, 760, 10],
+        [700, 980, 8],
+    ],
+};

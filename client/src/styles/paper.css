@@ -503,3 +503,89 @@
     transform: none;
   }
 }
+
+/* ---- Login and sign-up pages (Login v8): halftone masks, the card's stamp and the shake ---- */
+.halftone-auth {
+  z-index: -1;
+  --dc: rgba(255, 90, 54, 0.55);
+  mask-image:
+    radial-gradient(circle at 10% 24%, #000 0, #000 10%, transparent 32%),
+    radial-gradient(circle at 92% 78%, #000 0, #000 9%, transparent 30%);
+}
+
+:root[data-theme="dark"] .halftone-auth {
+  --dc: rgba(255, 110, 72, 0.6);
+}
+
+/* The red rubber stamp that thuds onto the borrower's card when a login works. */
+.card-stamp {
+  position: absolute;
+  right: 66px;
+  top: 60px;
+  z-index: 5;
+  pointer-events: none;
+  color: #b3311a;
+  font: 900 16px/1 "Outfit Variable", system-ui, sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 6px 10px 5px;
+  border: 3px solid currentColor;
+  outline: 1.5px solid currentColor;
+  outline-offset: 2px;
+  border-radius: 4px;
+  mix-blend-mode: multiply;
+  filter: url(#rough);
+  opacity: 0;
+  transform: rotate(-12deg) scale(2.2);
+}
+
+.card-stamp-on {
+  animation: thud 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) forwards;
+}
+
+@keyframes thud {
+  to {
+    opacity: 0.92;
+    transform: rotate(-12deg) scale(1);
+  }
+}
+
+/* A wrong login makes the card shake. */
+.shake {
+  animation: shake 0.4s;
+}
+
+@keyframes shake {
+  20% {
+    transform: translateX(-6px) rotate(-1.2deg);
+  }
+  40% {
+    transform: translateX(5px) rotate(-1.2deg);
+  }
+  60% {
+    transform: translateX(-3px) rotate(-1.2deg);
+  }
+  80% {
+    transform: translateX(2px) rotate(-1.2deg);
+  }
+}
+
+@media (max-width: 520px) {
+  .card-stamp {
+    right: 12px;
+    top: 52px;
+    font-size: 12.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shake {
+    animation: none;
+  }
+
+  .card-stamp-on {
+    animation: none;
+    opacity: 0.92;
+    transform: rotate(-12deg);
+  }
+}

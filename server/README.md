@@ -138,6 +138,8 @@ Base URL locally: `http://localhost:3001`. Send the Firebase ID token as
 `Authorization: Bearer <token>` on routes marked **login** or **admin**. Errors use the
 shape in "Errors" below. Every route is rate limited (300 requests per 15 minutes per IP).
 
+### Public
+
 | Method | Path                         | Response                                                                               |
 | ------ | ---------------------------- | -------------------------------------------------------------------------------------- |
 | GET    | `/`                          | `{ "name": "mern-book-store-api", "ok": true }`                                        |
@@ -185,6 +187,9 @@ Needs a verified email listed in `ADMIN_EMAILS`. No token gives 401, a non-admin
 | PATCH  | `/admin/books/:id`         | `{ book }`. Send only the fields to change. 404 if missing          |
 | DELETE | `/admin/books/:id`         | `{ archived, deleted }`. Ordered books are archived, others deleted |
 | POST   | `/admin/books/:id/restore` | `{ book }` (an archived book is active again)                       |
+
+To remove an optional field from a book, send it as `null` in the PATCH: `readUrl`, `externalUrl`,
+`isbn`, `pageCount` and `publishedYear` can be cleared this way (the others are required).
 
 `GET /admin/books` takes the same `page`, `limit`, `q` and `category` as the public list,
 plus `status` (`active` (default), `archived`, `all`) and `sort` (`newest`, `title`,

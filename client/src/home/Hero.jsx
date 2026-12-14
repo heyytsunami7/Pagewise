@@ -2,6 +2,7 @@ import { useNavigate } from "react-router-dom";
 import Contours from "@/components/Contours";
 import Halftone from "@/components/Halftone";
 import MarginNote from "@/components/MarginNote";
+import TornEdge from "@/components/TornEdge";
 import HeroFan from "@/home/HeroFan";
 import HeroSearch from "@/home/HeroSearch";
 import PopularChips from "@/home/PopularChips";
@@ -12,7 +13,8 @@ import { shopSearchPath } from "@/utils/shopQuery";
 /**
  * The top of the home page, "Prologue" (spec 5.2): a tinted page of contour lines and drifting
  * dots with a welcome, the search bar, the shop's real book count in the kicker (stats is the
- * answer of GET /stats, or nothing yet), its biggest categories as chips and a fan of featured covers.
+ * answer of GET /stats, or nothing yet), its biggest categories as chips and a fan of featured
+ * covers, with a torn bottom edge laid over the covers' feet.
  */
 export default function Hero({ stats }) {
     const navigate = useNavigate();
@@ -42,6 +44,7 @@ export default function Hero({ stats }) {
                 <PopularChips categories={categories?.categories} />
                 <HeroFan />
             </div>
+            <TornEdge side="bottom" layers={["peach", "apricot", "paper"]} seed={5} />
         </section>
     );
 }

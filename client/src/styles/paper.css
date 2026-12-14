@@ -597,3 +597,8 @@
   background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'><path d='M10 8C30 -2 80 0 94 14C102 28 70 38 38 37C10 36 -2 22 8 12C14 6 30 4 40 4' fill='none' stroke='%23ff5a36' stroke-width='3' stroke-linecap='round'/></svg>")
     center / 100% 100% no-repeat;
 }
+
+/* A section that a menu link scrolls to stops just under the sticky navbar. */
+section[id] {
+  scroll-margin-top: 70px;
+}

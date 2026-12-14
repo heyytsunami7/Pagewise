@@ -9,7 +9,10 @@ vi.mock("@/store/authStore", () => ({
     useAuthStore: (select) => select({ user: null, isAdmin: false, loading: false, logout: vi.fn() }),
 }));
 
-beforeEach(() => vi.stubGlobal("matchMedia", () => ({ matches: false })));
+beforeEach(() => {
+    vi.stubGlobal("matchMedia", () => ({ matches: false }));
+    window.scrollTo = vi.fn(); // the page scroll manager moves the page when a route opens
+});
 afterEach(() => {
     cleanup();
     vi.unstubAllGlobals();
@@ -49,5 +52,10 @@ describe("App layout", () => {
     it("has the bookmark", () => {
         show();
         expect(screen.getByRole("button", { name: /^Back to top/ })).toBeTruthy();
+    });
+
+    it("puts the page at the top when it opens", () => {
+        show();
+        expect(window.scrollTo).toHaveBeenCalledWith({ top: 0 });
     });
 });

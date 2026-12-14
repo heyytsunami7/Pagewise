@@ -3,7 +3,20 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import HeroSearch from "./HeroSearch";
 
-afterEach(cleanup);
+// jsdom has no IntersectionObserver; this one records that the bar is being watched.
+const watched = [];
+class FakeObserver {
+    observe(element) {
+        watched.push(element);
+    }
+    disconnect() { }
+}
+
+afterEach(() => {
+    cleanup();
+    watched.length = 0;
+    vi.unstubAllGlobals();
+});
 
 const type = (text) => fireEvent.change(screen.getByRole("searchbox"), { target: { value: text } });
 
@@ -30,6 +43,12 @@ describe("HeroSearch", () => {
         render(<HeroSearch onSearch={onSearch} />);
         type("hobbit");
         expect(onSearch).not.toHaveBeenCalled();
+    });
+
+    it("lets the navbar know when it is on screen, so the navbar can hide its own search", () => {
+        vi.stubGlobal("IntersectionObserver", FakeObserver);
+        render(<HeroSearch />);
+        expect(watched).toEqual([screen.getByRole("search")]);
     });
 
     it("does not crash without onSearch", () => {

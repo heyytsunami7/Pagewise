@@ -1,16 +1,21 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { useHideNavSearch } from "@/hooks/useHideNavSearch";
 
 /**
  * The big search bar in the hero (spec 5.2): a tilted card with a hard shadow that turns orange
- * on focus, a magnifier, and a black Search button.
+ * on focus, a magnifier, and a black Search button. While it is on screen, the navbar's own
+ * search box steps aside.
  *   <HeroSearch onSearch={(q) => navigate(shopSearchPath(q))} />
  * onSearch gets the typed text, trimmed (possibly empty).
  */
 export default function HeroSearch({ onSearch }) {
     const [query, setQuery] = useState("");
+    const form = useRef(null);
+    useHideNavSearch(form);
 
     return (
         <form
+            ref={form}
             role="search"
             onSubmit={(event) => {
                 event.preventDefault();

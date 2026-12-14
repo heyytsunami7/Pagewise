@@ -64,7 +64,7 @@ export default function Navbar({ cartCount = 0, onCartClick }) {
                     <NavSearch
                         onSearch={search}
                         defaultValue={params.get("q") ?? ""}
-                        className="lt700:order-3 lt700:max-w-none lt700:basis-full"
+                        className="transition-[opacity,transform,visibility] duration-[250ms] motion-reduce:transition-none [.hs-on_&]:pointer-events-none [.hs-on_&]:invisible [.hs-on_&]:-translate-y-1.5 [.hs-on_&]:opacity-0 lt700:order-3 lt700:max-w-none lt700:basis-full lt700:[.hs-on_&]:hidden"
                     />
                     <ThemeToggle className="lt700:ml-auto" />
                     <CartButton count={cartCount} onClick={onCartClick} />

@@ -36,7 +36,7 @@ export default function Hero({ stats }) {
                     What will you <em className="wavy-hero">read next?</em>
                 </h1>
                 <div className="relative">
-                    <HeroSearch onSearch={(q) => navigate(shopSearchPath(q))} />
+                    <HeroSearch onSearch={(q) => navigate(shopSearchPath(q))} onPick={(book) => navigate(`/book/${book._id}`)} />
                     <MarginNote arrow="left" className="-bottom-[18px] right-[4%] lt1000:hidden">
                         psst: try &quot;cosy mystery&quot;
                     </MarginNote>

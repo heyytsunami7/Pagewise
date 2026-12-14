@@ -4,7 +4,10 @@ import { render, screen, fireEvent, cleanup, waitFor } from "@testing-library/re
 import { MemoryRouter, Routes, Route, useLocation } from "react-router-dom";
 import toast from "react-hot-toast";
 import Navbar from "./Navbar";
-
+// what the search box suggests; the tests decide
+const found = vi.hoisted(() => ({ list: [] }));
+vi.mock("@/hooks/useSuggestions", () => ({ useSuggestions: () => found.list }));
+const HAMLET = { _id: "65a1b2c3d4e5f60718293a01", title: "Hamlet" };
 // The real auth store starts Firebase; the navbar only reads these four things from it.
 const auth = vi.hoisted(() => ({ state: {} }));
 vi.mock("@/store/authStore", () => ({ useAuthStore: (select) => select(auth.state) }));
@@ -55,7 +58,7 @@ describe("Navbar", () => {
 
     it("searches the shop for what was typed", () => {
         show();
-        fireEvent.change(screen.getByRole("searchbox"), { target: { value: "jane austen & co" } });
+        fireEvent.change(screen.getByRole("combobox"), { target: { value: "jane austen & co" } });
         fireEvent.submit(screen.getByRole("search"));
         expect(screen.getByTestId("where").textContent).toBe("/shop?q=jane%20austen%20%26%20co");
     });
@@ -68,7 +71,7 @@ describe("Navbar", () => {
 
     it("fills the search box from the page's own ?q=", () => {
         show({ url: "/shop?q=dracula" });
-        expect(screen.getByRole("searchbox").value).toBe("dracula");
+        expect(screen.getByRole("combobox").value).toBe("dracula");
     });
 
     it("passes the cart count and click through", () => {
@@ -101,5 +104,12 @@ describe("Navbar", () => {
         fireEvent.click(screen.getByRole("button", { name: "Account: Kim" }));
         fireEvent.click(screen.getByText("Log out"));
         await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Could not sign out. Try again."));
+    });
+    it("opens a suggested book from the search box", () => {
+        found.list = [HAMLET];
+        show();
+        fireEvent.focus(screen.getByRole("combobox"));
+        fireEvent.click(screen.getByRole("option", { name: "Hamlet" }));
+        expect(screen.getByTestId("where").textContent).toBe("/book/65a1b2c3d4e5f60718293a01");
     });
 });

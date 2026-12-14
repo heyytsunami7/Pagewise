@@ -8,6 +8,7 @@ import NavSearch from "@/components/nav/NavSearch";
 import ThemeToggle from "@/components/nav/ThemeToggle";
 import { useAuthStore } from "@/store/authStore";
 import { shopSearchPath } from "@/utils/shopQuery";
+
 // Shop is the real catalogue page; the rest jump to sections of the home page.
 const MENU = [
     { label: "Shop", to: "/shop" },
@@ -63,6 +64,7 @@ export default function Navbar({ cartCount = 0, onCartClick }) {
                 <div className="flex min-w-0 flex-1 items-center justify-end gap-6 lt700:contents">
                     <NavSearch
                         onSearch={search}
+                        onPick={(book) => navigate(`/book/${book._id}`)}
                         defaultValue={params.get("q") ?? ""}
                         className="transition-[opacity,transform,visibility] duration-[250ms] motion-reduce:transition-none [.hs-on_&]:pointer-events-none [.hs-on_&]:invisible [.hs-on_&]:-translate-y-1.5 [.hs-on_&]:opacity-0 lt700:order-3 lt700:max-w-none lt700:basis-full lt700:[.hs-on_&]:hidden"
                     />

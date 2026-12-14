@@ -11,7 +11,7 @@ import { useFetch } from "@/hooks/useFetch";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { PAGE_SIZE, readShopParams, shopApiQuery, withShopParams } from "@/utils/shopQuery";
 import ShopFilters from "@/shop/ShopFilters";
-
+import FilterDrawer from "@/shop/FilterDrawer";
 const GRID = "grid grid-cols-4 gap-x-7 gap-y-14 lt1000:grid-cols-3 lt700:grid-cols-2";
 
 // The whole catalogue (route /shop). Search, category, sort, stock and page all live in the
@@ -41,7 +41,8 @@ export default function Shop() {
         title={<>All <em className="wavy">books</em></>}
         sub="Search, filter and sort the whole catalogue."
       />
-      <ShopFilters state={state} onChange={change} />
+      <ShopFilters state={state} onChange={change} className="lt700:hidden" />
+      <FilterDrawer state={state} onChange={change} total={data?.total} />
       <p role="status" className="mb-6 flex flex-wrap items-center gap-3 font-mono text-[13px] leading-[normal] text-mute">
         {status}
         {state.q && (

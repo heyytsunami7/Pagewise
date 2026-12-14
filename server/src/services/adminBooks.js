@@ -114,20 +114,24 @@ async function createBook(db, data, { now = new Date() } = {}) {
 
 /**
  * PATCH /admin/books/:id. changes is the output of bookUpdateSchema (only the fields sent).
+ * A field sent as null is removed from the book (only the optional ones can be null).
  * Works on archived books too. Never creates a book (no upsert); a missing id is a 404.
  */
 async function updateBook(db, id, changes, { now = new Date() } = {}) {
   const _id = toObjectId(id);
   if (!_id) throw AppError.notFound("Book not found");
+  const set = { updatedAt: now };
+  const unset = {};
+  for (const [field, value] of Object.entries(changes)) {
+    if (value === null) unset[field] = "";
+    else set[field] = value;
+  }
+  const update = { $set: set };
+  if (Object.keys(unset).length > 0) update.$unset = unset;
+
   let updated;
   try {
-    updated = await db
-      .collection("books")
-      .findOneAndUpdate(
-        { _id },
-        { $set: { ...changes, updatedAt: now } },
-        { returnDocument: "after" },
-      );
+    updated = await db.collection("books").findOneAndUpdate({ _id }, update, { returnDocument: "after" });
   } catch (err) {
     rethrowDuplicate(err);
   }

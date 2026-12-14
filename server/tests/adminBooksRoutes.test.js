@@ -126,6 +126,23 @@ describe("admin book routes: full flow", () => {
     expect(res.body.book.title).toBe("Route Test Book");
   });
 
+  it("removes an optional field when it is sent as null", async () => {
+    await request(app).patch(`/admin/books/${id}`).set(admin).send({ pageCount: 250 });
+    const res = await request(app).patch(`/admin/books/${id}`).set(admin).send({ pageCount: null });
+
+    expect(res.status).toBe(200);
+    expect(res.body.book.pageCount).toBeUndefined();
+    expect(res.body.book.title).toBe("Route Test Book");
+    const again = await request(app).get(`/admin/books/${id}`).set(admin);
+    expect(again.body.book.pageCount).toBeUndefined();
+  });
+
+  it("will not clear a required field, answering 400", async () => {
+    const res = await request(app).patch(`/admin/books/${id}`).set(admin).send({ title: null });
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe("VALIDATION_ERROR");
+  });
+
   it("rejects an empty update with 400", async () => {
     const res = await request(app).patch(`/admin/books/${id}`).set(admin).send({});
     expect(res.status).toBe(400);

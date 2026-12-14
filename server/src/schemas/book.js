@@ -64,11 +64,12 @@ const bookUpdateSchema = z
     pricePaise: pricePaise.optional(),
     stock: stock.optional(),
     subjects: subjects.optional(),
-    readUrl: httpUrl.optional(),
-    externalUrl: httpUrl.optional(),
-    isbn: isbn.optional(),
-    pageCount: pageCount.optional(),
-    publishedYear: publishedYear.optional(),
+    // null means "remove this optional field" (the admin form clears it)
+    readUrl: httpUrl.nullable().optional(),
+    externalUrl: httpUrl.nullable().optional(),
+    isbn: isbn.nullable().optional(),
+    pageCount: pageCount.nullable().optional(),
+    publishedYear: publishedYear.nullable().optional(),
     isFeatured: z.boolean().optional(),
   })
   .refine((update) => Object.keys(update).length > 0, {

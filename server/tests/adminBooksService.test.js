@@ -101,6 +101,52 @@ describe("updateBook", () => {
     expect(updated.createdAt).toEqual(created.createdAt);
   });
 
+  it("removes an optional field when it is sent as null, and keeps everything else", async () => {
+    const created = await createBook(
+      db,
+      newBook({
+        title: "With Extras",
+        readUrl: "https://www.gutenberg.org/ebooks/1.html.images",
+        isbn: "9780141439600",
+        pageCount: 320,
+        publishedYear: 1813,
+      }),
+    );
+
+    const updated = await updateBook(db, created._id.toString(), bookUpdateSchema.parse({ readUrl: null, pageCount: null }));
+
+    expect("readUrl" in updated).toBe(false);
+    expect("pageCount" in updated).toBe(false);
+    expect(updated.isbn).toBe("9780141439600");
+    expect(updated.publishedYear).toBe(1813);
+    expect(updated.title).toBe("With Extras");
+    // gone from the database, not just hidden: the free-to-read filter no longer matches it
+    expect(await books.countDocuments({ _id: created._id, readUrl: { $exists: true } })).toBe(0);
+  });
+
+  it("sets some fields and removes others in the same update", async () => {
+    const created = await createBook(db, newBook({ title: "Mixed", externalUrl: "https://openlibrary.org/works/OL1W", stock: 4 }));
+
+    const updated = await updateBook(db, created._id.toString(), bookUpdateSchema.parse({ externalUrl: null, stock: 11 }));
+
+    expect("externalUrl" in updated).toBe(false);
+    expect(updated.stock).toBe(11);
+  });
+
+  it("does not fail when the field it is told to remove was never there", async () => {
+    const created = await createBook(db, newBook({ title: "Plain" }));
+    const updated = await updateBook(db, created._id.toString(), bookUpdateSchema.parse({ isbn: null }));
+    expect("isbn" in updated).toBe(false);
+    expect(updated.title).toBe("Plain");
+  });
+
+  it("frees an ISBN when it is removed, so another book can use it", async () => {
+    const first = await createBook(db, newBook({ title: "Gives It Up", isbn: "9780140449136" }));
+    await updateBook(db, first._id.toString(), bookUpdateSchema.parse({ isbn: null }));
+    const second = await createBook(db, newBook({ title: "Takes It", isbn: "9780140449136" }));
+    expect(second.isbn).toBe("9780140449136");
+  });
+
   it("works on an archived book and leaves it archived", async () => {
     const created = await createBook(db, newBook({ title: "Shelved" }));
     await books.updateOne({ _id: created._id }, { $set: { isActive: false } });

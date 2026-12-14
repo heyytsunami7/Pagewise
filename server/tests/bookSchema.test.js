@@ -115,6 +115,30 @@ describe("bookUpdateSchema", () => {
   it("rejects unknown fields", () => {
     expect(bookUpdateSchema.safeParse({ stock: 1, isActive: false }).success).toBe(false);
   });
+  it("lets the five optional fields be set to null, which means remove them", () => {
+    const result = bookUpdateSchema.safeParse({ readUrl: null, externalUrl: null, isbn: null, pageCount: null, publishedYear: null });
+    expect(result.success).toBe(true);
+    expect(result.data).toEqual({ readUrl: null, externalUrl: null, isbn: null, pageCount: null, publishedYear: null });
+  });
+
+  it("counts a null as a change, so clearing one field alone is a valid update", () => {
+    expect(bookUpdateSchema.safeParse({ isbn: null }).success).toBe(true);
+  });
+
+  it("does not let the required fields be cleared", () => {
+    for (const field of ["title", "authors", "description", "category", "coverUrl", "pricePaise", "stock", "isFeatured"]) {
+      failsAt(bookUpdateSchema.safeParse({ [field]: null }), field);
+    }
+  });
+
+  it("still validates a value that is not null", () => {
+    failsAt(bookUpdateSchema.safeParse({ readUrl: "javascript:alert(1)" }), "readUrl");
+    failsAt(bookUpdateSchema.safeParse({ isbn: "123" }), "isbn");
+  });
+
+  it("does not let the create schema take a null", () => {
+    failsAt(create({ readUrl: null }), "readUrl");
+  });
 });
 
 describe("catalogBookSchema", () => {

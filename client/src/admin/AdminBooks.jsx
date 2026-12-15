@@ -15,7 +15,7 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { cn } from "@/lib/utils";
 import { ADMIN_PAGE_SIZE, ADMIN_SORT_OPTIONS, STATUS_OPTIONS, adminApiQuery, readAdminParams, withAdminParams } from "@/utils/adminBooksQuery";
 import { formatPrice } from "@/utils/formatPrice";
-
+import BookActions from "./BookActions";
 const SELECT =
     "rounded-pill border-2.5 border-ink bg-card py-2 pl-4 pr-3 font-display text-[15px] font-bold normal-case leading-[normal] tracking-normal text-ink shadow-hard-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acc";
 const TH = "px-4 py-3 text-left font-mono text-xs font-bold uppercase leading-[normal] tracking-[.08em]";
@@ -46,6 +46,8 @@ export default function AdminBooks() {
     }, [state.q]);
 
     const books = data?.books ?? [];
+    // after a change: reload, or step back a page if that was the last book on this one
+    const reload = () => (books.length === 1 && state.page > 1 ? change({ page: state.page - 1 }) : refetch());
     const filtered = state.q || state.category || state.status !== "active";
     let summary = "Loading books…";
     if (data) summary = `${data.total} ${data.total === 1 ? "book" : "books"}`;
@@ -117,7 +119,7 @@ export default function AdminBooks() {
                 <>
                     {error && <ErrorState className="mb-6" message={error.message} onRetry={refetch} />}
                     <div className={cn("overflow-x-auto border-2.5 border-ink bg-card shadow-hard transition-opacity", loading && "opacity-60")} aria-busy={loading}>
-                        <table className="w-full min-w-[720px] border-collapse">
+                        <table className="w-full min-w-[860px] border-collapse">
                             <thead className="bg-ink text-paper">
                                 <tr>
                                     <th scope="col" className={TH}>Book</th>
@@ -125,6 +127,7 @@ export default function AdminBooks() {
                                     <th scope="col" className={cn(TH, "text-right")}>Price</th>
                                     <th scope="col" className={TH}>Stock</th>
                                     <th scope="col" className={TH}>Status</th>
+                                    <th scope="col" className={TH}>Actions</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -155,6 +158,9 @@ export default function AdminBooks() {
                                             >
                                                 {book.isActive === false ? "Archived" : "Active"}
                                             </span>
+                                        </td>
+                                        <td className={TD}>
+                                            <BookActions book={book} onDone={reload} />
                                         </td>
                                     </tr>
                                 ))}

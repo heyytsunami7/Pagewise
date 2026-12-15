@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, fireEvent, cleanup, within, act } from "@testing-library/react";
+import { render, screen, fireEvent, cleanup, within, act, waitFor } from "@testing-library/react";
 import { MemoryRouter, useLocation } from "react-router-dom";
+vi.mock("@/api/adminBooks", () => ({ deleteBook: vi.fn(), restoreBook: vi.fn() }));
+import { deleteBook } from "@/api/adminBooks";
 import AdminBooks from "./AdminBooks";
 
 const fetched = vi.hoisted(() => ({ result: {}, calls: [], refetch: null }));
@@ -80,7 +82,30 @@ describe("AdminBooks", () => {
         expect(second.getByText("Sold out")).toBeTruthy();
         expect(second.getByText("Archived")).toBeTruthy();
     });
+    it("has Delete for an active book and Restore for an archived one", () => {
+        show();
+        const rows = screen.getAllByRole("row").slice(1);
+        expect(within(rows[0]).getByRole("button", { name: "Delete Book 1" })).toBeTruthy();
+        expect(within(rows[1]).getByRole("button", { name: "Restore Book 2" })).toBeTruthy();
+    });
 
+    it("reloads the list after a delete", async () => {
+        deleteBook.mockResolvedValue({ archived: false, deleted: true });
+        show();
+        fireEvent.click(screen.getByRole("button", { name: "Delete Book 1" }));
+        fireEvent.click(screen.getByRole("button", { name: "Yes, delete" }));
+        await waitFor(() => expect(fetched.refetch).toHaveBeenCalledTimes(1));
+    });
+
+    it("steps back a page when the last book on a page is deleted", async () => {
+        deleteBook.mockResolvedValue({ archived: false, deleted: true });
+        fetched.result = { data: page([book(1)], { total: 21, page: 2, totalPages: 2 }), error: null, loading: false };
+        show("/admin/books?page=2");
+        fireEvent.click(screen.getByRole("button", { name: "Delete Book 1" }));
+        fireEvent.click(screen.getByRole("button", { name: "Yes, delete" }));
+        await waitFor(() => expect(where()).toBe(""));
+        expect(fetched.refetch).not.toHaveBeenCalled();
+    });
     it("counts the books", () => {
         show();
         expect(screen.getByRole("status").textContent).toBe("2 books");

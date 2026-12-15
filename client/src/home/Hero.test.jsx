@@ -62,7 +62,7 @@ describe("Hero", () => {
 
     it("takes the search to the shop", () => {
         show();
-        fireEvent.change(screen.getByRole("searchbox"), { target: { value: "cosy mystery" } });
+        fireEvent.change(screen.getByRole("combobox"), { target: { value: "cosy mystery" } });
         fireEvent.submit(screen.getByRole("search"));
         expect(screen.getByTestId("where").textContent).toBe("/shop?q=cosy%20mystery");
     });

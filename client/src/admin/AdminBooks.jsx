@@ -166,7 +166,16 @@ export default function AdminBooks() {
                                             </span>
                                         </td>
                                         <td className={TD}>
-                                            <BookActions book={book} onDone={reload} />
+                                            <div className="flex items-center gap-3">
+                                                <Link
+                                                    to={`/admin/books/${book._id}/edit`}
+                                                    aria-label={`Edit ${book.title}`}
+                                                    className="border-b-2 border-current font-mono text-[13px] font-bold uppercase leading-[normal] tracking-[.05em] hover:text-hot"
+                                                >
+                                                    Edit
+                                                </Link>
+                                                <BookActions book={book} onDone={reload} />
+                                            </div>
                                         </td>
                                     </tr>
                                 ))}

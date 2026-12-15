@@ -112,3 +112,50 @@ export function fieldErrorsFromApi(error) {
     }
     return errors;
 }
+
+
+const text = (value) => (value == null ? "" : String(value));
+const rupees = (paise) => (paise % 100 === 0 ? String(paise / 100) : (paise / 100).toFixed(2));
+
+/** A book from the API, as the edit form's boxes show it (everything is text). */
+export function bookToForm(book) {
+    return {
+        title: text(book.title),
+        authors: (book.authors ?? []).join(", "),
+        description: text(book.description),
+        category: text(book.category),
+        coverUrl: text(book.coverUrl),
+        price: rupees(book.pricePaise),
+        stock: text(book.stock),
+        subjects: (book.subjects ?? []).join(", "),
+        readUrl: text(book.readUrl),
+        externalUrl: text(book.externalUrl),
+        isbn: text(book.isbn),
+        pageCount: text(book.pageCount),
+        publishedYear: text(book.publishedYear),
+        isFeatured: Boolean(book.isFeatured),
+    };
+}
+
+const REMOVABLE = ["readUrl", "externalUrl", "isbn", "pageCount", "publishedYear"];
+
+/**
+ * What to PATCH: only the fields that differ between the book and the checked form data
+ * (what bookFormSchema returns). An optional box the admin emptied becomes null, which tells the
+ * server to remove the field. Returns {} when nothing changed.
+ */
+export function bookChanges(book, data) {
+    const changes = {};
+    for (const [field, value] of Object.entries(data)) {
+        const before = book[field];
+        if (JSON.stringify(value) === JSON.stringify(before)) continue;
+        if (value === undefined) {
+            if (REMOVABLE.includes(field) && before !== undefined) changes[field] = null;
+            continue;
+        }
+        // an absent isFeatured means false
+        if (field === "isFeatured" && value === false && before === undefined) continue;
+        changes[field] = value;
+    }
+    return changes;
+}

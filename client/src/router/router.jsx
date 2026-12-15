@@ -14,7 +14,8 @@ import NotFound from "../components/NotFound";
 import { bookLoader } from "../api/books";
 import AdminBooks from "../admin/AdminBooks";
 import AddBook from "../admin/AddBook";
-
+import EditBook from "../admin/EditBook";
+import { adminBookLoader } from "../api/adminBooks";
 const router = createBrowserRouter([
   {
     path: "/",
@@ -48,6 +49,7 @@ const router = createBrowserRouter([
           { index: true, element: <AdminHome /> },
           { path: "books", element: <AdminBooks /> },
           { path: "books/new", element: <AddBook /> },
+          { path: "books/:id/edit", element: <EditBook />, loader: adminBookLoader },
           { path: "*", element: <NotFound /> },
         ],
       },

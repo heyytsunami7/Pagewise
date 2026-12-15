@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { bookFormSchema, EMPTY_BOOK_FORM, fieldErrorsFromApi } from "./book";
+import { bookFormSchema, bookToForm, bookChanges, EMPTY_BOOK_FORM, fieldErrorsFromApi } from "./book";
 import { validateForm } from "@/utils/validateForm";
 
 const valid = {
@@ -196,5 +196,114 @@ describe("fieldErrorsFromApi", () => {
         expect(fieldErrorsFromApi({ status: 409, details: { field: "other" } })).toEqual({});
         expect(fieldErrorsFromApi(new Error("offline"))).toEqual({});
         expect(fieldErrorsFromApi(undefined)).toEqual({});
+    });
+
+});
+
+describe("bookToForm", () => {
+    const book = {
+        title: "The Hobbit",
+        authors: ["J. R. R. Tolkien", "Someone Else"],
+        description: "A hobbit.",
+        category: "Fantasy",
+        coverUrl: "https://x.org/c.jpg",
+        pricePaise: 44950,
+        stock: 12,
+        subjects: ["Dragons", "Adventure"],
+        isbn: "9780261102217",
+        pageCount: 310,
+        isFeatured: true,
+    };
+
+    it("shows every field as text, price in rupees, lists joined with commas", () => {
+        expect(bookToForm(book)).toEqual({
+            title: "The Hobbit",
+            authors: "J. R. R. Tolkien, Someone Else",
+            description: "A hobbit.",
+            category: "Fantasy",
+            coverUrl: "https://x.org/c.jpg",
+            price: "449.50",
+            stock: "12",
+            subjects: "Dragons, Adventure",
+            readUrl: "",
+            externalUrl: "",
+            isbn: "9780261102217",
+            pageCount: "310",
+            publishedYear: "",
+            isFeatured: true,
+        });
+    });
+
+    it("writes whole rupees without decimals, and keeps zero stock", () => {
+        expect(bookToForm({ ...book, pricePaise: 44900 }).price).toBe("449");
+        expect(bookToForm({ ...book, stock: 0 }).stock).toBe("0");
+    });
+
+    it("copes with optional fields that are missing", () => {
+        const form = bookToForm({ title: "T", pricePaise: 100 });
+        expect(form.authors).toBe("");
+        expect(form.subjects).toBe("");
+        expect(form.isFeatured).toBe(false);
+    });
+
+    it("gives a form that checks out and sends back the same book", () => {
+        const { data, errors } = validateForm(bookFormSchema, bookToForm(book));
+        expect(errors).toBeNull();
+        expect(bookChanges(book, data)).toEqual({});
+    });
+});
+
+describe("bookChanges", () => {
+    const book = {
+        title: "The Hobbit",
+        authors: ["A"],
+        description: "A hobbit goes on an adventure.",
+        category: "Fantasy",
+        coverUrl: "https://covers.openlibrary.org/b/id/1-L.jpg",
+        pricePaise: 44900,
+        stock: 12,
+        subjects: [],
+        isFeatured: false,
+        isbn: "9780261102217",
+        pageCount: 310,
+    };
+    const edit = (over) => {
+        const { data } = validateForm(bookFormSchema, { ...bookToForm(book), ...over });
+        return bookChanges(book, data);
+    };
+
+    it("sends nothing when nothing changed", () => {
+        expect(edit({})).toEqual({});
+    });
+
+    it("sends only the fields that changed", () => {
+        expect(edit({ price: "399.50", stock: "3" })).toEqual({ pricePaise: 39950, stock: 3 });
+    });
+
+    it("sends a changed list whole, and ignores one that only looks different", () => {
+        expect(edit({ authors: "A, B" })).toEqual({ authors: ["A", "B"] });
+        expect(edit({ authors: "  A ,, " })).toEqual({});
+    });
+
+    it("sends null for an optional box that was emptied, so the server removes it", () => {
+        expect(edit({ isbn: "", pageCount: "" })).toEqual({ isbn: null, pageCount: null });
+    });
+
+    it("sends nothing for an optional box that was empty and still is", () => {
+        expect(edit({ readUrl: "" })).toEqual({});
+    });
+
+    it("sends a newly filled optional box, and the featured switch", () => {
+        expect(edit({ readUrl: "https://www.gutenberg.org/ebooks/1", isFeatured: true })).toEqual({
+            readUrl: "https://www.gutenberg.org/ebooks/1",
+            isFeatured: true,
+        });
+    });
+
+    it("treats a book with no isFeatured as not featured", () => {
+        const plain = { ...book };
+        delete plain.isFeatured;
+        const { data } = validateForm(bookFormSchema, bookToForm(plain));
+        expect(bookChanges(plain, data)).toEqual({});
     });
 });

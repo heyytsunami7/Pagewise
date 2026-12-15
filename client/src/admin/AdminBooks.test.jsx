@@ -110,6 +110,11 @@ describe("AdminBooks", () => {
         show();
         expect(screen.getByRole("link", { name: /Add a book/ }).getAttribute("href")).toBe("/admin/books/new");
     });
+    it("has an Edit link to each book's form", () => {
+        show();
+        const rows = screen.getAllByRole("row").slice(1);
+        expect(within(rows[0]).getByRole("link", { name: "Edit Book 1" }).getAttribute("href")).toBe("/admin/books/65a1b2c3d4e5f60718293a01/edit");
+    });
     it("counts the books", () => {
         show();
         expect(screen.getByRole("status").textContent).toBe("2 books");

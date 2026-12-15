@@ -13,6 +13,8 @@ import ErrorPage from "../components/ErrorPage";
 import NotFound from "../components/NotFound";
 import { bookLoader } from "../api/books";
 import AdminBooks from "../admin/AdminBooks";
+import AddBook from "../admin/AddBook";
+
 const router = createBrowserRouter([
   {
     path: "/",
@@ -45,6 +47,7 @@ const router = createBrowserRouter([
         children: [
           { index: true, element: <AdminHome /> },
           { path: "books", element: <AdminBooks /> },
+          { path: "books/new", element: <AddBook /> },
           { path: "*", element: <NotFound /> },
         ],
       },

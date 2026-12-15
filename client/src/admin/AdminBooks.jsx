@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import BookCover from "@/components/book/BookCover";
 import StockBadge from "@/components/StockBadge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import Chip from "@/components/ui/chip";
 import EmptyState from "@/components/ui/empty-state";
 import ErrorState from "@/components/ui/error-state";
@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 import { ADMIN_PAGE_SIZE, ADMIN_SORT_OPTIONS, STATUS_OPTIONS, adminApiQuery, readAdminParams, withAdminParams } from "@/utils/adminBooksQuery";
 import { formatPrice } from "@/utils/formatPrice";
 import BookActions from "./BookActions";
+
 const SELECT =
     "rounded-pill border-2.5 border-ink bg-card py-2 pl-4 pr-3 font-display text-[15px] font-bold normal-case leading-[normal] tracking-normal text-ink shadow-hard-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acc";
 const TH = "px-4 py-3 text-left font-mono text-xs font-bold uppercase leading-[normal] tracking-[.08em]";
@@ -54,7 +55,12 @@ export default function AdminBooks() {
 
     return (
         <div>
-            <h1 className="font-display text-[clamp(32px,4vw,48px)] font-black leading-none tracking-[-.03em]">Books</h1>
+            <div className="flex flex-wrap items-center justify-between gap-4">
+                <h1 className="font-display text-[clamp(32px,4vw,48px)] font-black leading-none tracking-[-.03em]">Books</h1>
+                <Link to="/admin/books/new" className={buttonVariants()}>
+                    + Add a book
+                </Link>
+            </div>
 
             <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4">
                 <input

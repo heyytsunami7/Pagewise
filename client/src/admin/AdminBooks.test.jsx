@@ -106,6 +106,10 @@ describe("AdminBooks", () => {
         await waitFor(() => expect(where()).toBe(""));
         expect(fetched.refetch).not.toHaveBeenCalled();
     });
+    it("links to the Add a book form", () => {
+        show();
+        expect(screen.getByRole("link", { name: /Add a book/ }).getAttribute("href")).toBe("/admin/books/new");
+    });
     it("counts the books", () => {
         show();
         expect(screen.getByRole("status").textContent).toBe("2 books");

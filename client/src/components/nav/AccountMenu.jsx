@@ -65,7 +65,7 @@ export default function AccountMenu({ user, isAdmin = false, onLogout, className
                 <div className="absolute right-0 top-[calc(100%+10px)] z-40 min-w-[190px] overflow-hidden border-2.5 border-ink bg-card shadow-hard-sm">
                     <p className="truncate border-b-2 border-ink px-4 py-2.5 font-mono text-xs text-mute">{name}</p>
                     {isAdmin && (
-                        <Link to="/admin/dashboard" onClick={() => setOpen(false)} className={ITEM}>
+                        <Link to="/admin" onClick={() => setOpen(false)} className={ITEM}>
                             Dashboard
                         </Link>
                     )}

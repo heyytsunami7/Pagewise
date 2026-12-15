@@ -1,4 +1,7 @@
 import { createBrowserRouter } from "react-router-dom";
+import AdminHome from "../admin/AdminHome";
+import AdminLayout from "../admin/AdminLayout";
+import AdminRoute from "../PrivateRoute/AdminRoute";
 import App from "../App";
 import Home from "../home/Home";
 import Shop from "../shop/Shop";
@@ -9,7 +12,7 @@ import Logout from "../components/Logout";
 import ErrorPage from "../components/ErrorPage";
 import NotFound from "../components/NotFound";
 import { bookLoader } from "../api/books";
-
+import AdminBooks from "../admin/AdminBooks";
 const router = createBrowserRouter([
   {
     path: "/",
@@ -23,6 +26,25 @@ const router = createBrowserRouter([
           { path: "/shop", element: <Shop /> },
           // public: the API lets guests read any book
           { path: "/book/:id", element: <SingleBook />, loader: bookLoader },
+          { path: "*", element: <NotFound /> },
+        ],
+      },
+    ],
+  },
+  {
+    // everything under /admin is for admins only
+    path: "/admin",
+    element: (
+      <AdminRoute>
+        <AdminLayout />
+      </AdminRoute>
+    ),
+    children: [
+      {
+        errorElement: <ErrorPage />,
+        children: [
+          { index: true, element: <AdminHome /> },
+          { path: "books", element: <AdminBooks /> },
           { path: "*", element: <NotFound /> },
         ],
       },

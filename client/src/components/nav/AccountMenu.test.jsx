@@ -49,7 +49,7 @@ describe("AccountMenu", () => {
     it("shows Dashboard to admins only", () => {
         show({ user, isAdmin: true });
         openMenu();
-        expect(screen.getByRole("link", { name: "Dashboard" }).getAttribute("href")).toBe("/admin/dashboard");
+        expect(screen.getByRole("link", { name: "Dashboard" }).getAttribute("href")).toBe("/admin");
     });
 
     it("logs out and closes the card", () => {

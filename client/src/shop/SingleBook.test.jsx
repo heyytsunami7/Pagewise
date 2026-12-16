@@ -7,6 +7,7 @@ import SingleBook from "./SingleBook";
 // The router's loader hands the page its book; the related books come from the API.
 const loader = vi.hoisted(() => ({ book: null }));
 vi.mock("react-router-dom", async () => ({ ...(await vi.importActual("react-router-dom")), useLoaderData: () => loader.book }));
+vi.mock("@/store/authStore", () => ({ useAuthStore: (select) => select({ user: null }) }));
 const related = vi.hoisted(() => ({ result: { data: null, loading: true } }));
 vi.mock("@/hooks/useFetch", () => ({ useFetch: () => related.result }));
 
@@ -38,6 +39,17 @@ const show = (overrides = {}, relatedResult = { data: { books: [] }, loading: fa
 };
 
 describe("SingleBook", () => {
+    it("has the quantity stepper and Add to cart", () => {
+        show();
+        expect(screen.getByRole("group", { name: "Quantity" })).toBeTruthy();
+        expect(screen.getByRole("button", { name: "Add to cart" })).toBeTruthy();
+    });
+
+    it("shows Sold out instead of Add to cart when there is no stock", () => {
+        show({ stock: 0 });
+        expect(screen.getByRole("button", { name: "Sold out" }).disabled).toBe(true);
+        expect(screen.queryByRole("button", { name: "Add to cart" })).toBeNull();
+    });
     it("shows the title, author, category, price and description", () => {
         show();
         expect(screen.getByRole("heading", { level: 1, name: "The Hobbit" })).toBeTruthy();
@@ -62,7 +74,8 @@ describe("SingleBook", () => {
         expect(screen.getByText("Only 3 left")).toBeTruthy();
         cleanup();
         show({ stock: 0 });
-        expect(screen.getByText("Sold out")).toBeTruthy();
+        // the badge by the price, and the disabled button
+        expect(screen.getAllByText("Sold out")).toHaveLength(2);
     });
 
     it("lists pages, year and ISBN, leaving out what the book does not have", () => {

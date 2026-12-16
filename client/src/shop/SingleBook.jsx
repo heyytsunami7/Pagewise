@@ -9,7 +9,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { useFetch } from "@/hooks/useFetch";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { stockStatus } from "@/utils/stock";
-
+import AddToCart from "@/cart/AddToCart";
 // More books like this one. It is a bonus: while it loads we show shelves of grey blocks,
 // and if it fails or finds nothing the section is simply not shown.
 function RelatedBooks({ bookId }) {
@@ -62,6 +62,7 @@ export default function SingleBook() {
           </div>
           <p className="mt-8 max-w-[62ch] font-serif text-xl leading-[1.55]">{book.description}</p>
           {facts.length > 0 && <p className="mt-6 font-mono text-[12.5px] leading-[normal] text-mute">{facts.join("  ·  ")}</p>}
+          <AddToCart book={book} />
           {book.readUrl && (
             <a
               href={book.readUrl}

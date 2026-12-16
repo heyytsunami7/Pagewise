@@ -3,13 +3,20 @@ import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
 import { render, screen, cleanup } from "@testing-library/react";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
 import App from "./App";
+import { useCartStore } from "@/store/cartStore";
 
-// The real auth store starts Firebase; the layout only needs a logged-out visitor.
+// The real auth store starts Firebase; the layout only needs to know who is logged in.
+const auth = vi.hoisted(() => ({ user: null }));
 vi.mock("@/store/authStore", () => ({
-    useAuthStore: (select) => select({ user: null, isAdmin: false, loading: false, logout: vi.fn() }),
+    useAuthStore: (select) => select({ user: auth.user, isAdmin: false, loading: false, logout: vi.fn() }),
 }));
+// a logged-in visitor's cart comes from the API
+vi.mock("@/api/cart", () => ({ getCart: vi.fn() }));
+import { getCart } from "@/api/cart";
 
 beforeEach(() => {
+    auth.user = null;
+    useCartStore.getState().reset();
     vi.stubGlobal("matchMedia", () => ({ matches: false }));
     window.scrollTo = vi.fn(); // the page scroll manager moves the page when a route opens
 });
@@ -30,6 +37,18 @@ const show = () =>
     );
 
 describe("App layout", () => {
+    it("shows the number of items in a logged-in visitor's cart on the navbar", async () => {
+        auth.user = { uid: "u1" };
+        getCart.mockResolvedValue({ items: [], totals: { itemCount: 3, subtotalPaise: 0, shippingPaise: 0, totalPaise: 0, freeShippingRemainingPaise: 0 } });
+        show();
+        expect(await screen.findByRole("button", { name: "Open cart, 3 items" })).toBeTruthy();
+    });
+
+    it("has no cart badge when nobody is logged in (the cart is emptied)", () => {
+        show();
+        expect(screen.getByRole("button", { name: "Open cart" })).toBeTruthy();
+    });
+
     it("puts the page between the navbar and the footer", () => {
         show();
         const banner = screen.getByRole("banner");

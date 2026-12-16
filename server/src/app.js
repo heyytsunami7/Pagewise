@@ -13,6 +13,7 @@ const meRouter = require("./routes/me");
 const homeRouter = require("./routes/home");
 const booksRouter = require("./routes/books");
 const adminBooksRouter = require("./routes/adminBooks");
+const cartRouter = require("./routes/cart");
 
 /**
  * Builds the Express app from injected dependencies. It never connects to a database
@@ -45,6 +46,7 @@ function createApp({ config, getDb, verifyIdToken, logger }) {
   app.use(homeRouter({ getDb }));
   app.use(booksRouter({ getDb }));
   // Later commits mount more routers here.
+  app.use(cartRouter({ getDb, auth }));
   app.use(adminBooksRouter({ getDb, auth }));
   app.use(notFoundHandler);
   app.use(errorHandler);

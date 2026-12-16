@@ -175,6 +175,20 @@ A list item has `_id`, `title`, `authors`, `category`, `coverUrl`, `pricePaise`,
 | ------ | ----- | --------------------------------------------------------------- |
 | GET    | `/me` | `{ uid, email, name, isAdmin }`. Creates the user on first call |
 
+### Cart
+
+Needs a login. The cart belongs to the user in the token. Every route answers with the whole cart, `{ items, totals }`. Each item has `bookId`, `qty`, `book` (read fresh, so prices are current), `availableQty`, `unavailable` and `lineTotalPaise`. Archived, deleted and sold-out books stay in the cart as `unavailable` and are left out of the totals. `totals` has `itemCount`, `subtotalPaise`, `shippingPaise` (₹49, free from ₹999), `totalPaise` and `freeShippingRemainingPaise`.
+
+| Method | Path                  | What it does                                                                                |
+| ------ | --------------------- | ------------------------------------------------------------------------------------------- |
+| GET    | `/cart`               | The cart                                                                                    |
+| POST   | `/cart/items`         | `{ bookId, qty }` (qty 1 to 10, default 1). Adds to a line, capped at 10 and at the stock   |
+| PUT    | `/cart/items/:bookId` | `{ qty }` sets a line. 409 `OUT_OF_STOCK` with `details.available` if the shelf holds fewer |
+| DELETE | `/cart/items/:bookId` | Takes the book out (fine if it was not there)                                               |
+| DELETE | `/cart`               | Empties the cart                                                                            |
+
+Adding an archived or missing book gives 404; a sold-out one gives 409 `OUT_OF_STOCK`.
+
 ### Admin
 
 Needs a verified email listed in `ADMIN_EMAILS`. No token gives 401, a non-admin gives 403.

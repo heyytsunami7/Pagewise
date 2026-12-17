@@ -88,7 +88,18 @@ describe("CartDrawer", () => {
         expect(within(lines[1]).getByText("₹898")).toBeTruthy();
         expect(within(lines[1]).getByText("2")).toBeTruthy();
     });
-
+    it("shows the totals from the server under the lines", async () => {
+        useCartStore.setState({ items: [line(1)], totals: { itemCount: 1, subtotalPaise: 44900, shippingPaise: 4900, totalPaise: 49800, freeShippingRemainingPaise: 55000 } });
+        render(
+            <MemoryRouter>
+                <CartDrawer />
+            </MemoryRouter>,
+        );
+        useCartDrawer.getState().show();
+        const receipt = await screen.findByRole("region", { name: "Receipt" });
+        expect(within(receipt).getByText("Total").parentElement.textContent).toBe("Total₹498");
+        expect(within(receipt).getByText("Add ₹550 more for free shipping")).toBeTruthy();
+    });
     it("the + button sets one more copy", async () => {
         setCartQty.mockResolvedValue(cart(line(1, { qty: 2 })));
         show([line(1)]);

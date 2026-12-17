@@ -5,7 +5,7 @@ import { useCartDrawer } from "@/store/cartDrawerStore";
 import { useCartStore } from "@/store/cartStore";
 import { tornClip, ZIGZAG_CLIP } from "@/utils/tornClip";
 import ReceiptLine from "./ReceiptLine";
-
+import ReceiptTotals from "./ReceiptTotals";
 // The drawer's torn left edge: the same ragged line every time (spec 5.17: seed 23, amp 9, 44 steps).
 const TORN_LEFT = tornClip({ side: "left", seed: 23, amp: 9, n: 44 });
 
@@ -24,7 +24,7 @@ export default function CartDrawer() {
     const open = useCartDrawer((state) => state.open);
     const hide = useCartDrawer((state) => state.hide);
     const items = useCartStore((state) => state.items);
-
+    const totals = useCartStore((state) => state.totals);
     useEffect(() => {
         const element = dialog.current;
         if (open && !element.open) {
@@ -91,6 +91,7 @@ export default function CartDrawer() {
                                         <ReceiptLine key={item.bookId} item={item} onSetQty={setQty} onRemove={remove} />
                                     ))}
                                 </ul>
+                                <ReceiptTotals totals={totals} />
                             </section>
                         </div>
                     )}

@@ -1,11 +1,9 @@
 import { useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
-import toast from "react-hot-toast";
 import { Button } from "@/components/ui/button";
 import { MAX_QTY_PER_LINE } from "@/constants";
 import { cn } from "@/lib/utils";
-import { useAuthStore } from "@/store/authStore";
 import { cartQty, useCartStore } from "@/store/cartStore";
+import { useAddToCart } from "./useAddToCart";
 
 const STEP =
     "grid h-11 w-11 place-items-center border-2.5 border-ink bg-card font-display text-xl font-black leading-none text-ink transition-colors enabled:hover:bg-acc enabled:hover:text-k disabled:opacity-40";
@@ -14,13 +12,11 @@ const STEP =
  * The quantity stepper and "Add to cart" button for one book (the book page).
  *   <AddToCart book={book} />
  * The stepper runs from 1 to the most that can be bought (10, or the stock if lower). A visitor who
- * is not logged in is sent to the login page and brought back here. Sold-out books get a disabled
- * button. It also says how many copies are already in the cart.
+ * is not logged in is sent to the login page and brought back here (see useAddToCart). Sold-out
+ * books get a disabled button. It also says how many copies are already in the cart.
  */
 export default function AddToCart({ book }) {
-    const navigate = useNavigate();
-    const location = useLocation();
-    const user = useAuthStore((state) => state.user);
+    const addBook = useAddToCart();
     const inCart = useCartStore((state) => cartQty(state.items, book._id));
     const [qty, setQty] = useState(1);
     const [busy, setBusy] = useState(false);
@@ -35,24 +31,10 @@ export default function AddToCart({ book }) {
     }
 
     async function add() {
-        if (!user) {
-            toast("Log in to add books to your cart");
-            navigate("/login", { state: { from: location } });
-            return;
-        }
         setBusy(true);
-        try {
-            const cart = await useCartStore.getState().add(book._id, qty);
-            const now = cartQty(cart.items, book._id);
-            toast.success(`Added ${qty > 1 ? `${qty} copies of ` : ""}“${book.title}” to your cart`);
-            // the server caps a line at 10 and at the stock: say so when it gave fewer than asked for
-            if (now < inCart + qty) toast(`Your cart holds ${now}, the most you can buy`);
-            setQty(1);
-        } catch (error) {
-            toast.error(error.message || "Could not add to your cart");
-        } finally {
-            setBusy(false);
-        }
+        const added = await addBook(book, qty);
+        setBusy(false);
+        if (added) setQty(1);
     }
 
     return (

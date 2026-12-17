@@ -1,4 +1,7 @@
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { flyToCart } from "@/cart/flyToCart";
+import { useAddToCart } from "@/cart/useAddToCart";
 import BookCover from "@/components/book/BookCover";
 import PriceTag from "@/components/PriceTag";
 import { Button } from "@/components/ui/button";
@@ -13,7 +16,9 @@ const SURFACE = { page: "", tint: "cutbg-tint", dark: "cutbg-foot" };
 /**
  * One book on the shelf: washi tape, the cover with its round price sticker, a wooden plank,
  * then title, author and an "Add to cart" button (or a disabled "Sold out").
- *   <BookCard book={book} index={i} onAdd={(book) => addToCart(book)} />
+ *   <BookCard book={book} index={i} />
+ * The button adds one copy to the cart (see useAddToCart), then says "Added ✓" for a moment. Pass
+ * onAdd(book) to do something else instead; it should resolve true when the book went in.
  * book is a book from the API (_id, title, authors, coverUrl, pricePaise, stock, description).
  *   index      the card's place in its grid or row; it only picks the tape pattern.
  *   rank       a number puts a bookmark ribbon on the card (best sellers).
@@ -26,6 +31,24 @@ const SURFACE = { page: "", tint: "cutbg-tint", dark: "cutbg-foot" };
 export default function BookCard({ book, index = 0, rank, isNew, staffPick, surface = "page", onAdd, className }) {
     const soldOut = stockStatus(book.stock).key === "out";
     const to = `/book/${book._id}`;
+    const addToCart = useAddToCart();
+    const [busy, setBusy] = useState(false);
+    const [added, setAdded] = useState(false);
+    const timer = useRef(0);
+    const flip = useRef(null); // the turning card; its first child is the cover that flies to the cart
+    useEffect(() => () => clearTimeout(timer.current), []);
+
+    async function add() {
+        setBusy(true);
+        const ok = await (onAdd ? onAdd(book) : addToCart(book));
+        setBusy(false);
+        if (ok) {
+            flyToCart(flip.current?.firstElementChild);
+            setAdded(true);
+            clearTimeout(timer.current);
+            timer.current = setTimeout(() => setAdded(false), 1100);
+        }
+    }
 
     return (
         <article className={cn("group/card relative flex flex-col gap-1", className)}>
@@ -50,6 +73,7 @@ export default function BookCard({ book, index = 0, rank, isNew, staffPick, surf
             >
                 {/* the flip: the cover and its back face sit on one card that turns over */}
                 <div
+                    ref={flip}
                     className={cn(
                         "relative transition-transform duration-[600ms] ease-[cubic-bezier(.2,.7,.2,1)] [transform-style:preserve-3d]",
                         "group-hover/cv:[transform:rotateY(180deg)] group-focus-within/card:[transform:rotateY(180deg)]",
@@ -81,8 +105,14 @@ export default function BookCard({ book, index = 0, rank, isNew, staffPick, surf
             <p className="mb-1 mt-0.5 font-mono text-[12.5px] leading-[normal] text-mute">{book.authors?.join(", ")}</p>
             {/* the sticker above shows the price to sighted shoppers; this is the one screen readers get */}
             <PriceTag paise={book.pricePaise} className="sr-only" />
-            <Button variant="small" disabled={soldOut} onClick={() => onAdd?.(book)} className="mt-2.5 self-start">
-                {soldOut ? "Sold out" : "Add to cart"}
+            <Button
+                variant="small"
+                disabled={soldOut || busy}
+                onClick={add}
+                aria-live="polite"
+                className={cn("mt-2.5 self-start", added && "pop")}
+            >
+                {soldOut ? "Sold out" : added ? "Added ✓" : "Add to cart"}
             </Button>
         </article>
     );

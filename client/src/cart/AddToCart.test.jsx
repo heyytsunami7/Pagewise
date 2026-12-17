@@ -3,12 +3,11 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, cleanup, waitFor } from "@testing-library/react";
 import { MemoryRouter, Routes, Route, useLocation } from "react-router-dom";
 
-const auth = vi.hoisted(() => ({ user: null }));
-vi.mock("@/store/authStore", () => ({ useAuthStore: (select) => select({ user: auth.user }) }));
 const toasts = vi.hoisted(() => Object.assign(vi.fn(), { error: vi.fn(), success: vi.fn() }));
 vi.mock("react-hot-toast", () => ({ default: toasts }));
 vi.mock("@/api/cart", () => ({ getCart: vi.fn(), addToCart: vi.fn(), setCartQty: vi.fn(), removeFromCart: vi.fn(), clearCart: vi.fn() }));
 import { addToCart } from "@/api/cart";
+import { ApiError } from "@/api/client";
 import { useCartStore } from "@/store/cartStore";
 import AddToCart from "./AddToCart";
 
@@ -34,7 +33,6 @@ const fewer = () => fireEvent.click(screen.getByRole("button", { name: "Fewer co
 const add = () => fireEvent.click(screen.getByRole("button", { name: /Add to cart|Adding/ }));
 
 beforeEach(() => {
-    auth.user = { uid: "u1" };
     addToCart.mockReset();
     toasts.mockReset();
     toasts.success.mockReset();
@@ -77,15 +75,8 @@ describe("AddToCart", () => {
         await waitFor(() => expect(toasts.success).toHaveBeenCalledWith("Added 3 copies of “The Hobbit” to your cart"));
         expect(addToCart).toHaveBeenCalledWith("b1", 3);
         expect(useCartStore.getState().totals.itemCount).toBe(3);
-        expect(qtyShown()).toBe("1");
+        await waitFor(() => expect(qtyShown()).toBe("1"));
         expect(screen.getByText("3 in your cart")).toBeTruthy();
-    });
-
-    it("words a single copy plainly", async () => {
-        addToCart.mockResolvedValue(cartWith(1));
-        show();
-        add();
-        await waitFor(() => expect(toasts.success).toHaveBeenCalledWith("Added “The Hobbit” to your cart"));
     });
 
     it("locks the button while adding, so one click adds once", async () => {
@@ -99,18 +90,8 @@ describe("AddToCart", () => {
         expect(addToCart).toHaveBeenCalledTimes(1);
     });
 
-    it("says so when the server gave fewer than asked for, because of the cap", async () => {
-        useCartStore.setState({ items: [{ bookId: "b1", qty: 9 }] });
-        addToCart.mockResolvedValue(cartWith(10));
-        show({ stock: 50 });
-        more();
-        more();
-        add();
-        await waitFor(() => expect(toasts).toHaveBeenCalledWith("Your cart holds 10, the most you can buy"));
-    });
-
-    it("shows the server's message when adding fails, and keeps the chosen quantity", async () => {
-        addToCart.mockRejectedValue(new Error("This book is sold out"));
+    it("keeps the chosen quantity when adding fails", async () => {
+        addToCart.mockRejectedValue(new ApiError("This book is sold out", { status: 409, code: "OUT_OF_STOCK" }));
         show();
         more();
         add();
@@ -119,13 +100,11 @@ describe("AddToCart", () => {
         expect(screen.getByRole("button", { name: "Add to cart" }).disabled).toBe(false);
     });
 
-    it("sends a visitor who is not logged in to the login page, remembering this page", () => {
-        auth.user = null;
+    it("sends a visitor who is not logged in (the server says 401) to the login page, remembering this page", async () => {
+        addToCart.mockRejectedValue(new ApiError("Unauthorized", { status: 401, code: "UNAUTHORIZED" }));
         show();
         add();
-        expect(addToCart).not.toHaveBeenCalled();
-        expect(screen.getByText("login page, back to /book/b1")).toBeTruthy();
-        expect(toasts).toHaveBeenCalledWith("Log in to add books to your cart");
+        expect(await screen.findByText("login page, back to /book/b1")).toBeTruthy();
     });
 
     it("shows nothing about the cart when the book is not in it", () => {

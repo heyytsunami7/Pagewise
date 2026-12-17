@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
-import { render, screen, cleanup } from "@testing-library/react";
+import { render, screen, cleanup, fireEvent } from "@testing-library/react";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
 import App from "./App";
 import { useCartStore } from "@/store/cartStore";
@@ -43,7 +43,14 @@ describe("App layout", () => {
         show();
         expect(await screen.findByRole("button", { name: "Open cart, 3 items" })).toBeTruthy();
     });
-
+    it("opens the cart drawer from the cart button", async () => {
+        HTMLDialogElement.prototype.showModal = function showModal() {
+            this.setAttribute("open", "");
+        };
+        show();
+        fireEvent.click(screen.getByRole("button", { name: "Open cart" }));
+        expect(await screen.findByRole("heading", { name: "Your cart" })).toBeTruthy();
+    });
     it("has no cart badge when nobody is logged in (the cart is emptied)", () => {
         show();
         expect(screen.getByRole("button", { name: "Open cart" })).toBeTruthy();

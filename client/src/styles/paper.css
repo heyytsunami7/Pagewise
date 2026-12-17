@@ -274,7 +274,18 @@
   width: 46px;
   height: 46px;
 }
-
+/* The punched binder strip down the cart drawer's left edge (spec 5.17): dots every 14px. */
+.binder::before {
+  content: "";
+  position: absolute;
+  left: 16px;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  background: radial-gradient(circle, rgb(var(--ink)) 1.7px, transparent 2.3px) center top / 8px 14px repeat-y;
+  opacity: 0.45;
+  pointer-events: none;
+}
 /* The cart button's bump after a book lands in it (spec C6). */
 @keyframes bump {
   40% {

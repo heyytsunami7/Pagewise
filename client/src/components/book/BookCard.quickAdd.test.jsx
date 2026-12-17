@@ -8,6 +8,8 @@ vi.mock("react-hot-toast", () => ({ default: toasts }));
 vi.mock("@/api/cart", () => ({ getCart: vi.fn(), addToCart: vi.fn(), setCartQty: vi.fn(), removeFromCart: vi.fn(), clearCart: vi.fn() }));
 import { addToCart } from "@/api/cart";
 import { useCartStore } from "@/store/cartStore";
+vi.mock("@/cart/flyToCart", () => ({ flyToCart: vi.fn() }));
+import { flyToCart } from "@/cart/flyToCart";
 import BookCard from "./BookCard";
 
 const book = { _id: "b1", title: "The Hobbit", authors: ["J. R. R. Tolkien"], pricePaise: 44900, stock: 12 };
@@ -23,6 +25,7 @@ beforeEach(() => {
     addToCart.mockReset();
     toasts.mockReset();
     toasts.success.mockReset();
+    flyToCart.mockReset();
     useCartStore.getState().reset();
 });
 afterEach(() => {
@@ -75,5 +78,20 @@ describe("BookCard quick add", () => {
     it("a sold-out book cannot be added", () => {
         show({ book: { ...book, stock: 0 } });
         expect(button("Sold out").disabled).toBe(true);
+    });
+
+    it("flies the cover to the cart once the book is in", async () => {
+        addToCart.mockResolvedValueOnce({ items: [{ bookId: "b1", qty: 1 }], totals: { itemCount: 1 } });
+        const { container } = show();
+        await act(async () => fireEvent.click(button("Add to cart")));
+        expect(flyToCart).toHaveBeenCalledTimes(1);
+        expect(flyToCart.mock.calls[0][0]).toBe(container.querySelector("div[class*='preserve-3d']").firstElementChild);
+    });
+
+    it("does not fly anything when adding fails", async () => {
+        addToCart.mockRejectedValue(new Error("This book is sold out"));
+        show();
+        await act(async () => fireEvent.click(button("Add to cart")));
+        expect(flyToCart).not.toHaveBeenCalled();
     });
 });

@@ -79,7 +79,7 @@ describe("CartDrawer", () => {
         show();
         const receipt = await screen.findByRole("region", { name: "Receipt" });
         expect(within(receipt).getByText("PAGEWISE")).toBeTruthy();
-        expect(within(receipt).getByText(/\d{4}/)).toBeTruthy();
+        expect(within(receipt).getByText(/\d{4},/)).toBeTruthy();
         const lines = within(receipt).getAllByRole("listitem");
         expect(lines).toHaveLength(2);
         expect(within(lines[0]).getByText("Book 1", { selector: "b" })).toBeTruthy();
@@ -88,6 +88,14 @@ describe("CartDrawer", () => {
         expect(within(lines[1]).getByText("₹898")).toBeTruthy();
         expect(within(lines[1]).getByText("2")).toBeTruthy();
     });
+
+    it("ends with a barcode made from the cart, and a thank you", async () => {
+        show();
+        const receipt = await screen.findByRole("region", { name: "Receipt" });
+        expect(within(receipt).getByText(/^\d{4} \d{4}$/)).toBeTruthy();
+        expect(within(receipt).getByText("Thank you for reading.")).toBeTruthy();
+    });
+
     it("shows the totals from the server under the lines", async () => {
         useCartStore.setState({ items: [line(1)], totals: { itemCount: 1, subtotalPaise: 44900, shippingPaise: 4900, totalPaise: 49800, freeShippingRemainingPaise: 55000 } });
         render(
@@ -100,6 +108,7 @@ describe("CartDrawer", () => {
         expect(within(receipt).getByText("Total").parentElement.textContent).toBe("Total₹498");
         expect(within(receipt).getByText("Add ₹550 more for free shipping")).toBeTruthy();
     });
+
     it("the + button sets one more copy", async () => {
         setCartQty.mockResolvedValue(cart(line(1, { qty: 2 })));
         show([line(1)]);
@@ -141,7 +150,7 @@ describe("CartDrawer", () => {
     it("shows a book that is no longer sold without a stepper, and lets it be removed", async () => {
         removeFromCart.mockResolvedValue(cart());
         show([line(1, { unavailable: true, availableQty: 0, lineTotalPaise: 0 }), line(2, { book: null, unavailable: true, availableQty: 0, lineTotalPaise: 0 })]);
-        expect((await screen.findAllByText("No longer available"))).toHaveLength(2);
+        expect(await screen.findAllByText("No longer available")).toHaveLength(2);
         expect(screen.queryByRole("button", { name: /Add one/ })).toBeNull();
         expect(screen.getByText("A book that is no longer sold")).toBeTruthy();
         fireEvent.click(screen.getByRole("button", { name: "Remove Book 1" }));

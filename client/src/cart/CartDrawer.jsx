@@ -1,11 +1,14 @@
 import { useEffect, useMemo, useRef } from "react";
 import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
+import Barcode from "@/components/Barcode";
 import { useCartDrawer } from "@/store/cartDrawerStore";
 import { useCartStore } from "@/store/cartStore";
+import { cartCode } from "@/utils/barcode";
 import { tornClip, ZIGZAG_CLIP } from "@/utils/tornClip";
 import ReceiptLine from "./ReceiptLine";
 import ReceiptTotals from "./ReceiptTotals";
+
 // The drawer's torn left edge: the same ragged line every time (spec 5.17: seed 23, amp 9, 44 steps).
 const TORN_LEFT = tornClip({ side: "left", seed: 23, amp: 9, n: 44 });
 
@@ -17,7 +20,7 @@ const NOW_FORMAT = { day: "2-digit", month: "short", year: "numeric", hour: "2-d
  * Mount it once in the app's frame; useCartDrawer().show() opens it.
  * Each line has a − n + stepper (− at 1 removes the book); a book that is no longer sold can be
  * removed. If a change is refused (for example the stock dropped), the cart is reloaded so the
- * lines show the truth.
+ * lines show the truth. The receipt ends with a barcode made from the cart and a thank you.
  */
 export default function CartDrawer() {
     const dialog = useRef(null);
@@ -92,6 +95,10 @@ export default function CartDrawer() {
                                     ))}
                                 </ul>
                                 <ReceiptTotals totals={totals} />
+                                <div className="mt-[18px]">
+                                    <Barcode code={cartCode(items)} className="h-[34px]" />
+                                </div>
+                                <p className="mt-2 text-center">Thank you for reading.</p>
                             </section>
                         </div>
                     )}

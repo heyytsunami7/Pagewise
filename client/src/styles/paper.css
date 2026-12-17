@@ -275,7 +275,25 @@
   height: 46px;
 }
 
+/* The cart button's bump after a book lands in it (spec C6). */
+@keyframes bump {
+  40% {
+    transform: scale(1.25);
+  }
+  100% {
+    transform: none;
+  }
+}
 
+.bump {
+  animation: bump 0.45s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bump {
+    animation: none;
+  }
+}
 /* The "Added" pop on a small button when something goes into the cart (spec C4). */
 @keyframes pop {
   0% {

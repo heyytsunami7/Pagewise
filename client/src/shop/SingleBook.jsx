@@ -43,7 +43,7 @@ export default function SingleBook() {
   return (
     <div className="mx-auto max-w-wrap px-6 py-14">
       <div className="grid grid-cols-[minmax(0,340px)_1fr] gap-14 lt900:grid-cols-1">
-        <div className="relative mx-auto w-full max-w-[340px] self-start">
+        <div data-book-cover="" className="relative mx-auto w-full max-w-[340px] self-start">
           <span aria-hidden="true" className="washi" />
           <BookCover book={book} soldOut={soldOut} />
           <span aria-hidden="true" className="plank" />

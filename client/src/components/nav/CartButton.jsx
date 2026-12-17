@@ -10,6 +10,7 @@ export default function CartButton({ count = 0, onClick, className }) {
     return (
         <button
             type="button"
+            data-cart-button=""
             onClick={onClick}
             aria-label={count > 0 ? `Open cart, ${count} ${count === 1 ? "item" : "items"}` : "Open cart"}
             className={cn(

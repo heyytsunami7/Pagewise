@@ -195,7 +195,8 @@ Needs a login. Starts the payment for the cart.
 
 | Method | Path        | What it does                                                                                                                                                                 |
 | ------ | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| POST   | `/checkout` | Body: the shipping address (`name`, `phone`, `line1`, `line2?`, `city`, `state`, `pincode`). 201 `{ orderNumber, razorpayOrderId, amountPaise, currency, expiresAt, keyId }` |
+| POST   | `/checkout`        | Body: the shipping address (`name`, `phone`, `line1`, `line2?`, `city`, `state`, `pincode`). 201 `{ orderNumber, razorpayOrderId, amountPaise, currency, expiresAt, keyId }` |
+| POST   | `/checkout/verify` | Body: `{ razorpayOrderId, razorpayPaymentId, razorpaySignature }` from the payment window. 200 `{ order }` once paid (asking again returns it). 400 if the signature is wrong, 404 not your order, 409 if the order timed out and the books sold out (refund due) |
 
 The amount comes from the cart, never from the request. The books are set aside for 15 minutes as
 a `pending_payment` order, and starting again cancels the earlier one. 400 for an empty cart or a

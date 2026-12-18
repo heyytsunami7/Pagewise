@@ -171,3 +171,86 @@ describe("releaseOrder", () => {
         expect(await stockOf(a)).toBe(7);
     });
 });
+
+describe("payOrder", () => {
+    const { payOrder } = require("../src/services/orders");
+    const { createRazorpay } = require("../src/services/razorpay");
+    const crypto = require("node:crypto");
+    const real = createRazorpay({ keyId: "rzp_test_abc", keySecret: "s3cret" });
+    const confirmation = (orderId = "order_9A", paymentId = "pay_7Z") => ({
+        razorpayOrderId: orderId,
+        razorpayPaymentId: paymentId,
+        razorpaySignature: crypto.createHmac("sha256", "s3cret").update(`${orderId}|${paymentId}`).digest("hex"),
+    });
+    const later = new Date("2026-12-18T10:05:00Z");
+
+    const checkout = async (qty = 3, stock = 10) => {
+        const a = await makeBook({ stock });
+        await addItem(ctx.db, "u1", String(a), qty);
+        const started = await createOrder(ctx.db, razorpayThatSays(), "u1", address, { now });
+        return { a, started };
+    };
+
+    it("marks the order paid, keeps the stock taken and takes those books out of the cart", async () => {
+        const { a, started } = await checkout(3);
+        const other = await makeBook({ title: "Added later" });
+        await addItem(ctx.db, "u1", String(other), 1);
+
+        const order = await payOrder(ctx.db, real, "u1", confirmation(), { now: later });
+
+        expect(order).toMatchObject({ orderNumber: started.orderNumber, status: "paid", paidAt: later });
+        expect(order.items).toHaveLength(1);
+        expect(order).not.toHaveProperty("payment");
+        expect(order).not.toHaveProperty("userUid");
+        const saved = await ctx.db.collection("orders").findOne({ orderNumber: started.orderNumber });
+        expect(saved).toMatchObject({ status: "paid", payment: { razorpayOrderId: "order_9A", razorpayPaymentId: "pay_7Z" } });
+        expect(await stockOf(a)).toBe(7);
+        const cart = await ctx.db.collection("carts").findOne({ userUid: "u1" });
+        expect(cart.items.map((item) => String(item.bookId))).toEqual([String(other)]);
+    });
+
+    it("is safe to call twice: the second time just returns the paid order", async () => {
+        const { a } = await checkout(3);
+        await payOrder(ctx.db, real, "u1", confirmation(), { now: later });
+        const again = await payOrder(ctx.db, real, "u1", confirmation(), { now: new Date("2026-12-18T11:00:00Z") });
+        expect(again).toMatchObject({ status: "paid", paidAt: later });
+        expect(await stockOf(a)).toBe(7);
+    });
+
+    it("rejects a signature that does not match, and changes nothing", async () => {
+        const { a, started } = await checkout(3);
+        const forged = { ...confirmation(), razorpaySignature: "0".repeat(64) };
+        await expect(payOrder(ctx.db, real, "u1", forged, { now: later })).rejects.toMatchObject({ statusCode: 400, code: "PAYMENT_ERROR" });
+        expect((await ctx.db.collection("orders").findOne({ orderNumber: started.orderNumber })).status).toBe("pending_payment");
+        expect(await stockOf(a)).toBe(7);
+    });
+
+    it("will not pay someone else's order, or one that does not exist", async () => {
+        await checkout(3);
+        await expect(payOrder(ctx.db, real, "u2", confirmation(), { now: later })).rejects.toMatchObject({ statusCode: 404 });
+        await expect(payOrder(ctx.db, real, "u1", confirmation("order_nope"), { now: later })).rejects.toMatchObject({ statusCode: 404 });
+    });
+
+    it("takes the stock again for an order that was cancelled while the shopper was paying", async () => {
+        const { a, started } = await checkout(3);
+        await releaseOrder(ctx.db, await ctx.db.collection("orders").findOne({ orderNumber: started.orderNumber }), { now });
+        expect(await stockOf(a)).toBe(10);
+
+        const order = await payOrder(ctx.db, real, "u1", confirmation(), { now: later });
+
+        expect(order.status).toBe("paid");
+        expect(await stockOf(a)).toBe(7);
+    });
+
+    it("keeps a late order cancelled and marks it for refund when the books have sold out", async () => {
+        const { a, started } = await checkout(3);
+        await releaseOrder(ctx.db, await ctx.db.collection("orders").findOne({ orderNumber: started.orderNumber }), { now });
+        await ctx.db.collection("books").updateOne({ _id: a }, { $set: { stock: 1 } });
+
+        await expect(payOrder(ctx.db, real, "u1", confirmation(), { now: later })).rejects.toMatchObject({ statusCode: 409 });
+
+        const saved = await ctx.db.collection("orders").findOne({ orderNumber: started.orderNumber });
+        expect(saved).toMatchObject({ status: "cancelled", payment: { razorpayPaymentId: "pay_7Z", refundNeeded: true } });
+        expect(await stockOf(a)).toBe(1);
+    });
+});

@@ -33,4 +33,13 @@ const shippingAddressSchema = z.strictObject({
     pincode,
 });
 
-module.exports = { shippingAddressSchema };
+// What the page got back from Razorpay after paying (the three values its payment window returns).
+const razorpayId = (label) =>
+    z.string({ error: `${label} is required` }).regex(/^[A-Za-z0-9_]{1,40}$/, `${label} is not valid`);
+const paymentConfirmSchema = z.strictObject({
+    razorpayOrderId: razorpayId("Razorpay order id"),
+    razorpayPaymentId: razorpayId("Razorpay payment id"),
+    razorpaySignature: z.string({ error: "Signature is required" }).regex(/^[a-f0-9]{64}$/i, "Signature is not valid"),
+});
+
+module.exports = { shippingAddressSchema, paymentConfirmSchema };

@@ -71,3 +71,19 @@ describe("shippingAddressSchema", () => {
         expect(shippingAddressSchema.safeParse({ ...address, city: { $ne: "" } }).success).toBe(false);
     });
 });
+
+describe("paymentConfirmSchema", () => {
+    const { paymentConfirmSchema } = require("../src/schemas/checkout");
+    const confirm = { razorpayOrderId: "order_9A", razorpayPaymentId: "pay_7Z", razorpaySignature: "a".repeat(64) };
+
+    it("accepts what the Razorpay payment window returns", () => {
+        expect(paymentConfirmSchema.parse(confirm)).toEqual(confirm);
+    });
+
+    it("rejects missing, odd or extra values, and operator objects", () => {
+        for (const over of [{ razorpayOrderId: "" }, { razorpayOrderId: "order 9A" }, { razorpayPaymentId: "x".repeat(41) }, { razorpaySignature: "abc" }, { razorpaySignature: "g".repeat(64) }, { razorpayOrderId: { $ne: "" } }, { extra: 1 }]) {
+            expect(paymentConfirmSchema.safeParse({ ...confirm, ...over }).success).toBe(false);
+        }
+        expect(paymentConfirmSchema.safeParse({}).success).toBe(false);
+    });
+});

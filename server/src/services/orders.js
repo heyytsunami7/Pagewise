@@ -1,12 +1,13 @@
 const crypto = require("node:crypto");
-const { AppError } = require("../errors");
+const { AppError, ErrorCodes } = require("../errors");
 const { ORDER_EXPIRY_MINUTES } = require("../constants");
 const { getCart } = require("./cart");
 
 // One document per order. Checkout makes it as "pending_payment", with the books' prices copied in
 // (so a later price change never alters it) and the stock set aside until expiresAt:
 //   { orderNumber, userUid, items: [{ bookId, title, authors, coverUrl, unitPricePaise, qty, lineTotalPaise }],
-//     shippingAddress, totals, status, expiresAt, payment: { razorpayOrderId }, createdAt }
+//     shippingAddress, totals, status, expiresAt, payment: { razorpayOrderId, razorpayPaymentId? },
+//     paidAt?, createdAt }
 //
 // shortcut: stock is taken with one conditional update per book and put back by hand if a later
 // step fails, not in a transaction. A crash in between can leave stock held until the order
@@ -14,6 +15,25 @@ const { getCart } = require("./cart");
 
 const restoreStock = (db, items) =>
     Promise.all(items.map(({ bookId, qty }) => db.collection("books").updateOne({ _id: bookId }, { $inc: { stock: qty } })));
+
+/**
+ * Set the stock of every item aside, one book at a time. If a book has sold out in the meantime,
+ * what was taken is put back and that item is returned; null means everything was taken.
+ */
+async function takeStock(db, items) {
+    const taken = [];
+    for (const item of items) {
+        const { modifiedCount } = await db
+            .collection("books")
+            .updateOne({ _id: item.bookId, isActive: true, stock: { $gte: item.qty } }, { $inc: { stock: -item.qty } });
+        if (modifiedCount !== 1) {
+            await restoreStock(db, taken);
+            return item;
+        }
+        taken.push(item);
+    }
+    return null;
+}
 
 /**
  * Cancel an order that is still waiting for payment and give its stock back. Does nothing, and
@@ -60,19 +80,12 @@ async function createOrder(db, razorpay, uid, shippingAddress, { now = new Date(
         lineTotalPaise: book.pricePaise * qty,
     }));
 
-    // set the stock aside, one book at a time; a book that sold out in the meantime undoes the rest
-    const taken = [];
-    for (const item of items) {
-        const { modifiedCount } = await db
-            .collection("books")
-            .updateOne({ _id: item.bookId, isActive: true, stock: { $gte: item.qty } }, { $inc: { stock: -item.qty } });
-        if (modifiedCount !== 1) {
-            await restoreStock(db, taken);
-            throw AppError.outOfStock("Some books in your cart are no longer available in that quantity", {
-                lines: [{ bookId: String(item.bookId) }],
-            });
-        }
-        taken.push(item);
+    // a book that sold out in the meantime undoes the rest
+    const soldOut = await takeStock(db, items);
+    if (soldOut) {
+        throw AppError.outOfStock("Some books in your cart are no longer available in that quantity", {
+            lines: [{ bookId: String(soldOut.bookId) }],
+        });
     }
 
     try {
@@ -94,9 +107,59 @@ async function createOrder(db, razorpay, uid, shippingAddress, { now = new Date(
         });
         return { orderNumber, razorpayOrderId: payment.id, amountPaise: payment.amountPaise, currency: payment.currency, expiresAt };
     } catch (error) {
-        await restoreStock(db, taken);
+        await restoreStock(db, items);
         throw error;
     }
 }
 
-module.exports = { createOrder, releaseOrder };
+/** An order as the shopper sees it: no payment ids, no user id. */
+function publicOrder(order) {
+    const { orderNumber, status, items, totals, shippingAddress, paidAt, createdAt } = order;
+    return { orderNumber, status, items, totals, shippingAddress, paidAt, createdAt };
+}
+
+/**
+ * The shopper has paid: check Razorpay's signature, mark the order paid and take the ordered books
+ * out of the cart (books added since stay). Safe to call twice: a paid order is simply returned.
+ * 400 PAYMENT_ERROR if the signature does not match; 404 if the user has no such order.
+ * If the order was cancelled meanwhile (it ran out of time, or a newer checkout replaced it) the
+ * stock is taken again; if the books have since sold out, the order stays cancelled and is marked
+ * payment.refundNeeded, and the shopper gets a 409 saying they will be refunded.
+ */
+async function payOrder(db, razorpay, uid, { razorpayOrderId, razorpayPaymentId, razorpaySignature }, { now = new Date() } = {}) {
+    if (!razorpay.verifySignature({ orderId: razorpayOrderId, paymentId: razorpayPaymentId, signature: razorpaySignature })) {
+        throw new AppError("The payment could not be verified", 400, ErrorCodes.PAYMENT_ERROR);
+    }
+    const orders = db.collection("orders");
+    const order = await orders.findOne({ userUid: uid, "payment.razorpayOrderId": razorpayOrderId });
+    if (!order) throw AppError.notFound("Order not found");
+    if (order.status !== "pending_payment" && order.status !== "cancelled") return publicOrder(order); // already paid (or beyond)
+
+    if (order.status === "cancelled") {
+        const soldOut = await takeStock(db, order.items);
+        if (soldOut) {
+            await orders.updateOne(
+                { _id: order._id },
+                { $set: { "payment.razorpayPaymentId": razorpayPaymentId, "payment.refundNeeded": true, updatedAt: now } },
+            );
+            throw AppError.conflict("Your order timed out and some books have sold out since. Your payment will be refunded.");
+        }
+    }
+
+    const paid = {
+        status: "paid",
+        paidAt: now,
+        updatedAt: now,
+        "payment.razorpayPaymentId": razorpayPaymentId,
+    };
+    const { modifiedCount } = await orders.updateOne({ _id: order._id, status: { $in: ["pending_payment", "cancelled"] } }, { $set: paid });
+    if (modifiedCount !== 1) {
+        // someone else (a double click, a second tab) paid it a moment ago
+        if (order.status === "cancelled") await restoreStock(db, order.items);
+        return publicOrder(await orders.findOne({ _id: order._id }));
+    }
+    await db.collection("carts").updateOne({ userUid: uid }, { $pull: { items: { bookId: { $in: order.items.map((item) => item.bookId) } } }, $set: { updatedAt: now } });
+    return publicOrder({ ...order, ...paid, status: "paid" });
+}
+
+module.exports = { createOrder, releaseOrder, payOrder, publicOrder };

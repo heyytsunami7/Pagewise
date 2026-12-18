@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach, vi } from "vitest";
 import request from "supertest";
+import crypto from "node:crypto";
 import { createRequire } from "node:module";
 import { startTestDb, makeApp, bearer } from "./helpers.js";
 
@@ -9,9 +10,16 @@ let ctx;
 const alice = bearer("alice");
 const address = { name: "Asha Rao", phone: "9876543210", line1: "12 Library Lane", city: "Pune", state: "Maharashtra", pincode: "411001" };
 
+const confirm = (orderId = "order_9A", paymentId = "pay_7Z", secret = "s3cret") => ({
+    razorpayOrderId: orderId,
+    razorpayPaymentId: paymentId,
+    razorpaySignature: crypto.createHmac("sha256", secret).update(`${orderId}|${paymentId}`).digest("hex"),
+});
+
 const razorpay = (over = {}) => ({
     configured: true,
     keyId: "rzp_test_abc",
+    verifySignature: ({ orderId, paymentId, signature }) => signature === confirm(orderId, paymentId).razorpaySignature,
     createOrder: vi.fn(async ({ amountPaise }) => ({ id: "order_9A", amountPaise, currency: "INR" })),
     ...over,
 });
@@ -120,5 +128,60 @@ describe("POST /checkout", () => {
         expect(res.status).toBe(502);
         expect((await ctx.db.collection("books").findOne({})).stock).toBe(10);
         expect(await ctx.db.collection("orders").countDocuments()).toBe(0);
+    });
+});
+
+describe("POST /checkout/verify", () => {
+    const pay = (app, body) => request(app).post("/checkout/verify").set(alice).send(body);
+    const checkedOut = async (app) => {
+        const id = await makeBook({ pricePaise: 30000, stock: 10 });
+        await putInCart(app, id, 2);
+        await request(app).post("/checkout").set(alice).send(address);
+        return id;
+    };
+
+    it("needs a login", async () => {
+        const res = await request(appWith(razorpay())).post("/checkout/verify").send(confirm());
+        expect(res.status).toBe(401);
+    });
+
+    it("marks the order paid and empties the cart: 200 with the order", async () => {
+        const app = appWith(razorpay());
+        await checkedOut(app);
+
+        const res = await pay(app, confirm());
+
+        expect(res.status).toBe(200);
+        expect(res.body.order).toMatchObject({ status: "paid", totals: { totalPaise: 64900 }, shippingAddress: address });
+        expect(res.body.order.orderNumber).toMatch(/^BS-[0-9A-F]{8}$/);
+        expect(res.body.order).not.toHaveProperty("payment");
+        const cart = await request(app).get("/cart").set(alice);
+        expect(cart.body.items).toEqual([]);
+        expect((await ctx.db.collection("orders").findOne({})).status).toBe("paid");
+    });
+
+    it("says 400 when the signature does not match, and leaves the order pending", async () => {
+        const app = appWith(razorpay());
+        await checkedOut(app);
+        const res = await pay(app, confirm("order_9A", "pay_7Z", "wrong key"));
+        expect(res.status).toBe(400);
+        expect(res.body.error.code).toBe("PAYMENT_ERROR");
+        expect((await ctx.db.collection("orders").findOne({})).status).toBe("pending_payment");
+    });
+
+    it("rejects a malformed body with field errors", async () => {
+        const res = await pay(appWith(razorpay()), { razorpayOrderId: "order_9A" });
+        expect(res.status).toBe(400);
+        expect(res.body.error.code).toBe("VALIDATION_ERROR");
+    });
+
+    it("says 404 for an order the user does not have", async () => {
+        const res = await pay(appWith(razorpay()), confirm("order_unknown"));
+        expect(res.status).toBe(404);
+    });
+
+    it("says 503 when payments are not set up", async () => {
+        const res = await pay(appWith(razorpay({ configured: false })), confirm());
+        expect(res.status).toBe(503);
     });
 });

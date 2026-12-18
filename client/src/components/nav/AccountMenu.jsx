@@ -11,7 +11,7 @@ const ITEM =
  * The account corner of the navbar.
  *   logged out  a "Log in" pill that links to /login.
  *   logged in   a round button with the person's initial; it opens a small card with
- *               "Dashboard" (admins only) and "Log out".
+ *               "My orders", "Dashboard" (admins only) and "Log out"
  * It only shows what it is given: user (the Firebase user or null), isAdmin and onLogout.
  */
 export default function AccountMenu({ user, isAdmin = false, onLogout, className }) {
@@ -64,6 +64,9 @@ export default function AccountMenu({ user, isAdmin = false, onLogout, className
             {open && (
                 <div className="absolute right-0 top-[calc(100%+10px)] z-40 min-w-[190px] overflow-hidden border-2.5 border-ink bg-card shadow-hard-sm">
                     <p className="truncate border-b-2 border-ink px-4 py-2.5 font-mono text-xs text-mute">{name}</p>
+                    <Link to="/orders" onClick={() => setOpen(false)} className={ITEM}>
+                        My orders
+                    </Link>
                     {isAdmin && (
                         <Link to="/admin" onClick={() => setOpen(false)} className={ITEM}>
                             Dashboard

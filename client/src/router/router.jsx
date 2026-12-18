@@ -8,6 +8,7 @@ import Home from "../home/Home";
 import Shop from "../shop/Shop";
 import SingleBook from "../shop/SingleBook";
 import Checkout from "../checkout/Checkout";
+import MyOrders from "../orders/MyOrders";
 import Signup from "../components/Signup";
 import Login from "../components/Login";
 import Logout from "../components/Logout";
@@ -34,6 +35,7 @@ const router = createBrowserRouter([
           { path: "/book/:id", element: <SingleBook />, loader: bookLoader },
           // for logged-in shoppers: others are sent to log in and come back
           { path: "/checkout", element: <UserRoute><Checkout /></UserRoute> },
+          { path: "/orders", element: <UserRoute><MyOrders /></UserRoute> },
           { path: "*", element: <NotFound /> },
         ],
       },

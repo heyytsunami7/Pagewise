@@ -45,7 +45,14 @@ describe("AccountMenu", () => {
         expect(screen.getByText("Log out")).toBeTruthy();
         expect(screen.queryByText("Dashboard")).toBeNull();
     });
-
+    it("links to My orders for everyone who is logged in, and closes when it is used", () => {
+        show({ user });
+        openMenu();
+        const link = screen.getByRole("link", { name: "My orders" });
+        expect(link.getAttribute("href")).toBe("/orders");
+        fireEvent.click(link);
+        expect(screen.queryByText("Log out")).toBeNull();
+    });
     it("shows Dashboard to admins only", () => {
         show({ user, isAdmin: true });
         openMenu();

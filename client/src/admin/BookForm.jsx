@@ -6,27 +6,8 @@ import { CATEGORIES } from "@/constants";
 import { bookFormSchema, fieldErrorsFromApi } from "@/schemas/book";
 import { cn } from "@/lib/utils";
 import { validateForm } from "@/utils/validateForm";
+import { Field, INPUT } from "@/components/ui/field";
 
-const INPUT =
-    "w-full border-2.5 border-ink bg-card px-4 py-2.5 font-sans text-base font-medium leading-[normal] text-ink shadow-hard-sm placeholder:text-mute focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acc aria-[invalid=true]:border-bad";
-
-// One labelled box: the label, the input (passed as children), a hint and the error message.
-function Field({ name, label, hint, error, className, children }) {
-    return (
-        <div className={className}>
-            <label htmlFor={`book-${name}`} className="mb-1.5 block font-mono text-xs font-bold uppercase leading-[normal] tracking-[.1em]">
-                {label}
-            </label>
-            {children}
-            {hint && !error && <p className="mt-1.5 font-mono text-xs leading-[normal] text-mute">{hint}</p>}
-            {error && (
-                <p id={`book-${name}-error`} className="mt-1.5 font-mono text-xs font-bold leading-[normal] text-bad">
-                    {error}
-                </p>
-            )}
-        </div>
-    );
-}
 
 /**
  * The form for adding or editing a book.

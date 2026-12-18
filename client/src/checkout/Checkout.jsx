@@ -10,7 +10,7 @@ import { useCartStore } from "@/store/cartStore";
 import { formatPrice } from "@/utils/formatPrice";
 import AddressForm from "./AddressForm";
 import { payForCart } from "./payForCart";
-
+import LibraryCard from "./LibraryCard";
 /**
  * The checkout page (route /checkout, for logged-in shoppers): the address form on one side, what
  * is being bought on the other. "Pay" starts the order, opens Razorpay's window and, once the server
@@ -48,7 +48,12 @@ export default function Checkout() {
             <div className="mx-auto max-w-[760px] px-6 py-14">
                 <h1 className="font-display text-[clamp(34px,4.6vw,58px)] font-black leading-[.98] tracking-[-.035em]">Order placed</h1>
                 <p className="mt-4 font-mono text-sm text-mute">Order {placed.orderNumber}</p>
-                <Link to="/shop" className={`${buttonVariants()} mt-8`}>
+                <h1 className="font-display text-[clamp(34px,4.6vw,58px)] font-black leading-[.98] tracking-[-.035em]">Order placed</h1>
+                <p className="mt-4 font-mono text-sm text-mute">Order {placed.orderNumber}</p>
+                <div className="mt-6">
+                    <LibraryCard order={placed} />
+                </div>
+                <Link to="/shop" className={`${buttonVariants()} mt-6 w-full justify-center`}>
                     Keep reading
                 </Link>
             </div>

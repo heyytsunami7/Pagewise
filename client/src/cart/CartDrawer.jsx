@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef } from "react";
 import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
+import { Button, buttonVariants } from "@/components/ui/button";
 import Barcode from "@/components/Barcode";
 import { useCartDrawer } from "@/store/cartDrawerStore";
 import { useCartStore } from "@/store/cartStore";
+import { cn } from "@/lib/utils";
 import { cartCode } from "@/utils/barcode";
 import { tornClip, ZIGZAG_CLIP } from "@/utils/tornClip";
 import ReceiptLine from "./ReceiptLine";
@@ -102,6 +104,17 @@ export default function CartDrawer() {
                             </section>
                         </div>
                     )}
+                    {items.length > 0 &&
+                        (totals.itemCount > 0 ? (
+                            <Link to="/checkout" onClick={hide} className={cn(buttonVariants(), "mt-[22px] w-full justify-center")}>
+                                Place order
+                            </Link>
+                        ) : (
+                            // nothing in the cart can be bought (every book is gone): remove them first
+                            <Button disabled className="mt-[22px] w-full justify-center">
+                                Place order
+                            </Button>
+                        ))}
                 </div>
             )}
         </dialog>

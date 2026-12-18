@@ -2,11 +2,10 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { MAX_QTY_PER_LINE } from "@/constants";
 import { cn } from "@/lib/utils";
-import { useCartDrawer } from "@/store/cartDrawerStore";
 import { cartQty, useCartStore } from "@/store/cartStore";
 import { flyToCart } from "./flyToCart";
 import { useAddToCart } from "./useAddToCart";
-
+import { useNavigate } from "react-router-dom";
 const STEP =
     "grid h-11 w-11 place-items-center border-2.5 border-ink bg-card font-display text-xl font-black leading-none text-ink transition-colors enabled:hover:bg-acc enabled:hover:text-k disabled:opacity-40";
 
@@ -21,6 +20,7 @@ const STEP =
  */
 export default function AddToCart({ book }) {
     const addBook = useAddToCart();
+    const navigate = useNavigate();
     const inCart = useCartStore((state) => cartQty(state.items, book._id));
     const [qty, setQty] = useState(1);
     const [busy, setBusy] = useState(null); // "add" or "buy" while a request is on its way
@@ -40,7 +40,7 @@ export default function AddToCart({ book }) {
         setBusy(null);
         if (!added) return;
         setQty(1);
-        if (action === "buy") useCartDrawer.getState().show();
+        if (action === "buy") navigate("/checkout");
         else flyToCart(document.querySelector("[data-book-cover]"));
     }
 

@@ -8,7 +8,6 @@ vi.mock("react-hot-toast", () => ({ default: toasts }));
 vi.mock("@/api/cart", () => ({ getCart: vi.fn(), addToCart: vi.fn(), setCartQty: vi.fn(), removeFromCart: vi.fn(), clearCart: vi.fn() }));
 import { addToCart } from "@/api/cart";
 import { ApiError } from "@/api/client";
-import { useCartDrawer } from "@/store/cartDrawerStore";
 import { useCartStore } from "@/store/cartStore";
 vi.mock("./flyToCart", () => ({ flyToCart: vi.fn() }));
 import { flyToCart } from "./flyToCart";
@@ -27,6 +26,7 @@ const show = (over = {}) =>
             <Routes>
                 <Route path="/book/:id" element={<AddToCart book={{ ...book, ...over }} />} />
                 <Route path="/login" element={<LoginPage />} />
+                <Route path="/checkout" element={<p>checkout page</p>} />
             </Routes>
         </MemoryRouter>,
     );
@@ -43,7 +43,6 @@ beforeEach(() => {
     toasts.success.mockReset();
     toasts.error.mockReset();
     useCartStore.getState().reset();
-    useCartDrawer.setState({ open: false });
 });
 afterEach(cleanup);
 
@@ -134,22 +133,23 @@ describe("AddToCart", () => {
         cover.remove();
     });
 
-    it("Buy now adds the chosen quantity and opens the cart, without the flying cover", async () => {
+    it("Buy now adds the chosen quantity and goes to checkout, without the flying cover", async () => {
         addToCart.mockResolvedValue(cartWith(2));
         show();
         more();
         buy();
-        await waitFor(() => expect(useCartDrawer.getState().open).toBe(true));
+        expect(await screen.findByText("checkout page")).toBeTruthy();
         expect(addToCart).toHaveBeenCalledWith("b1", 2);
         expect(flyToCart).not.toHaveBeenCalled();
     });
 
-    it("Buy now leaves the cart closed when the book could not be added", async () => {
+    it("Buy now stays on the book when it could not be added", async () => {
         addToCart.mockRejectedValue(new ApiError("This book is sold out", { status: 409, code: "OUT_OF_STOCK" }));
         show();
         buy();
         await waitFor(() => expect(toasts.error).toHaveBeenCalledWith("This book is sold out"));
-        expect(useCartDrawer.getState().open).toBe(false);
+        expect(screen.queryByText("checkout page")).toBeNull();
+        expect(screen.getByRole("button", { name: "Buy now" }).disabled).toBe(false);
     });
 
     it("locks both buttons while a book is being added, and says Adding on the one that was pressed", async () => {
@@ -160,7 +160,7 @@ describe("AddToCart", () => {
         expect(screen.getByRole("button", { name: "Adding…" }).disabled).toBe(true);
         expect(screen.getByRole("button", { name: "Add to cart" }).disabled).toBe(true);
         finish(cartWith(1));
-        await waitFor(() => expect(screen.getByRole("button", { name: "Buy now" }).disabled).toBe(false));
+        expect(await screen.findByText("checkout page")).toBeTruthy();
     });
 
     it("has no Buy now for a sold-out book", () => {

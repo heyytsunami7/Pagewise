@@ -75,7 +75,7 @@ describe("Checkout", () => {
     });
 
     it("pays with the address, then shows the order as placed and reloads the (now empty) cart", async () => {
-        payForCart.mockResolvedValue({ orderNumber: "BS-1A2B3C4D", status: "paid" });
+        payForCart.mockResolvedValue({ orderNumber: "BS-1A2B3C4D", status: "paid", paidAt: "2026-12-18T10:00:00.000Z", shippingAddress: { name: "Asha Rao" }, items: [{ bookId: "b1", title: "Book 1", qty: 2 }] });
         show();
         await screen.findByRole("heading", { name: "Checkout" });
         fillAddress();
@@ -84,6 +84,8 @@ describe("Checkout", () => {
 
         expect(await screen.findByRole("heading", { name: "Order placed" })).toBeTruthy();
         expect(screen.getByText("Order BS-1A2B3C4D")).toBeTruthy();
+        expect(screen.getByRole("region", { name: "Library card" })).toBeTruthy();
+        expect(screen.getByRole("link", { name: "Keep reading" }).getAttribute("href")).toBe("/shop");
         expect(payForCart).toHaveBeenCalledWith({ name: "Asha Rao", phone: "9876543210", line1: "12 Library Lane", line2: undefined, city: "Pune", state: "Maharashtra", pincode: "411001" });
         await waitFor(() => expect(getCart).toHaveBeenCalledTimes(2));
     });

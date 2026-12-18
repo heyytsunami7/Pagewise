@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, cleanup, waitFor, within } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Routes, Route } from "react-router-dom";
 
 const toasts = vi.hoisted(() => Object.assign(vi.fn(), { error: vi.fn(), success: vi.fn() }));
 vi.mock("react-hot-toast", () => ({ default: toasts }));
@@ -95,7 +95,32 @@ describe("CartDrawer", () => {
         expect(within(receipt).getByText(/^\d{4} \d{4}$/)).toBeTruthy();
         expect(within(receipt).getByText("Thank you for reading.")).toBeTruthy();
     });
+    it("has a Place order button that closes the drawer and goes to checkout", async () => {
+        useCartStore.setState({ items: [line(1)], totals: { ...totals, itemCount: 1, subtotalPaise: 44900, totalPaise: 49800 } });
+        render(
+            <MemoryRouter initialEntries={["/shop"]}>
+                <CartDrawer />
+                <Routes>
+                    <Route path="/shop" element={<p>shop page</p>} />
+                    <Route path="/checkout" element={<p>checkout page</p>} />
+                </Routes>
+            </MemoryRouter>,
+        );
+        useCartDrawer.getState().show();
+        fireEvent.click(await screen.findByRole("link", { name: "Place order" }));
+        expect(await screen.findByText("checkout page")).toBeTruthy();
+        expect(useCartDrawer.getState().open).toBe(false);
+    });
 
+    it("locks Place order when nothing in the cart can be bought, and has none for an empty cart", async () => {
+        show([line(1, { unavailable: true, availableQty: 0, lineTotalPaise: 0 })]);
+        expect((await screen.findByRole("button", { name: "Place order" })).disabled).toBe(true);
+        expect(screen.queryByRole("link", { name: "Place order" })).toBeNull();
+        cleanup();
+        show([]);
+        await screen.findByText("Your cart is empty. Add a book to get started.");
+        expect(screen.queryByText("Place order")).toBeNull();
+    });
     it("shows the totals from the server under the lines", async () => {
         useCartStore.setState({ items: [line(1)], totals: { itemCount: 1, subtotalPaise: 44900, shippingPaise: 4900, totalPaise: 49800, freeShippingRemainingPaise: 55000 } });
         render(

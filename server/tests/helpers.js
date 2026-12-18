@@ -22,7 +22,7 @@ export const TOKENS = {
 
 export const bearer = (tokenName) => ({ Authorization: `Bearer ${tokenName}` });
 
-export function makeApp({ db = null, adminEmails = "boss@example.com" } = {}) {
+export function makeApp({ db = null, adminEmails = "boss@example.com", razorpay } = {}) {
   const config = parseConfig({
     NODE_ENV: "test",
     MONGODB_URI: "mongodb://unused",
@@ -39,7 +39,7 @@ export function makeApp({ db = null, adminEmails = "boss@example.com" } = {}) {
     if (!user) throw new Error("invalid token");
     return user;
   };
-  return createApp({ config, getDb, verifyIdToken });
+  return createApp({ config, getDb, verifyIdToken, razorpay });
 }
 
 export async function startTestDb() {

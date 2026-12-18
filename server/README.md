@@ -189,6 +189,19 @@ Needs a login. The cart belongs to the user in the token. Every route answers wi
 
 Adding an archived or missing book gives 404; a sold-out one gives 409 `OUT_OF_STOCK`.
 
+### Checkout
+
+Needs a login. Starts the payment for the cart.
+
+| Method | Path        | What it does                                                                                                                                                                 |
+| ------ | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| POST   | `/checkout` | Body: the shipping address (`name`, `phone`, `line1`, `line2?`, `city`, `state`, `pincode`). 201 `{ orderNumber, razorpayOrderId, amountPaise, currency, expiresAt, keyId }` |
+
+The amount comes from the cart, never from the request. The books are set aside for 15 minutes as
+a `pending_payment` order, and starting again cancels the earlier one. 400 for an empty cart or a
+bad address, 409 `OUT_OF_STOCK` (with `details.lines`) if a book is gone or short, 503 if the
+Razorpay keys are not set, 502 if Razorpay does not answer.
+
 ### Admin
 
 Needs a verified email listed in `ADMIN_EMAILS`. No token gives 401, a non-admin gives 403.

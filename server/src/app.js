@@ -14,12 +14,13 @@ const homeRouter = require("./routes/home");
 const booksRouter = require("./routes/books");
 const adminBooksRouter = require("./routes/adminBooks");
 const cartRouter = require("./routes/cart");
-
+const checkoutRouter = require("./routes/checkout");
+const { createRazorpay } = require("./services/razorpay");
 /**
  * Builds the Express app from injected dependencies. It never connects to a database
  * or opens a port, so tests can import it freely.
  */
-function createApp({ config, getDb, verifyIdToken, logger }) {
+function createApp({ config, getDb, verifyIdToken, logger, razorpay }) {
   const app = express();
 
   app.set("config", config);
@@ -31,7 +32,9 @@ function createApp({ config, getDb, verifyIdToken, logger }) {
   const log = logger || pino({ level: config.NODE_ENV === "test" ? "silent" : "info" });
   const limiters = createLimiters(config);
   const auth = createAuth({ verifyIdToken, adminEmails: config.ADMIN_EMAILS });
-
+  // tests pass their own; otherwise it is built from the keys (without them it answers 503)
+  const payments =
+    razorpay || createRazorpay({ keyId: config.RAZORPAY_KEY_ID, keySecret: config.RAZORPAY_KEY_SECRET });
   app.use(pinoHttp({ logger: log }));
   app.use(helmet());
   app.use(cors({ origin: config.CORS_ORIGINS, credentials: true }));
@@ -47,6 +50,7 @@ function createApp({ config, getDb, verifyIdToken, logger }) {
   app.use(booksRouter({ getDb }));
   // Later commits mount more routers here.
   app.use(cartRouter({ getDb, auth }));
+  app.use(checkoutRouter({ getDb, auth, razorpay: payments, limiter: limiters.strict }));
   app.use(adminBooksRouter({ getDb, auth }));
   app.use(notFoundHandler);
   app.use(errorHandler);

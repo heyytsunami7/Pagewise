@@ -2,10 +2,12 @@ import { createBrowserRouter } from "react-router-dom";
 import AdminHome from "../admin/AdminHome";
 import AdminLayout from "../admin/AdminLayout";
 import AdminRoute from "../PrivateRoute/AdminRoute";
+import UserRoute from "../PrivateRoute/UserRoute";
 import App from "../App";
 import Home from "../home/Home";
 import Shop from "../shop/Shop";
 import SingleBook from "../shop/SingleBook";
+import Checkout from "../checkout/Checkout";
 import Signup from "../components/Signup";
 import Login from "../components/Login";
 import Logout from "../components/Logout";
@@ -16,6 +18,7 @@ import AdminBooks from "../admin/AdminBooks";
 import AddBook from "../admin/AddBook";
 import EditBook from "../admin/EditBook";
 import { adminBookLoader } from "../api/adminBooks";
+
 const router = createBrowserRouter([
   {
     path: "/",
@@ -29,6 +32,8 @@ const router = createBrowserRouter([
           { path: "/shop", element: <Shop /> },
           // public: the API lets guests read any book
           { path: "/book/:id", element: <SingleBook />, loader: bookLoader },
+          // for logged-in shoppers: others are sent to log in and come back
+          { path: "/checkout", element: <UserRoute><Checkout /></UserRoute> },
           { path: "*", element: <NotFound /> },
         ],
       },

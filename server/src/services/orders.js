@@ -48,6 +48,20 @@ async function releaseOrder(db, order, { now = new Date() } = {}) {
     await restoreStock(db, order.items);
     return true;
 }
+/**
+ * Cancel every pending order whose time has run out and give its stock back. Returns how many
+ * were cancelled. Orders that were paid a moment ago are left alone (releaseOrder checks).
+ *
+ * shortcut: nothing runs this on a timer; it runs whenever anyone starts a checkout, so books held
+ * by an abandoned checkout come back when the next shopper pays. Call it from a scheduled job
+ * (a Vercel cron) when deploying if shelves should refill sooner.
+ */
+async function releaseExpiredOrders(db, { now = new Date() } = {}) {
+    const expired = await db.collection("orders").find({ status: "pending_payment", expiresAt: { $lte: now } }).toArray();
+    let released = 0;
+    for (const order of expired) if (await releaseOrder(db, order, { now })) released += 1;
+    return released;
+}
 
 /**
  * Start checkout for the user's cart: set the stock aside, ask Razorpay for a payment order and
@@ -58,6 +72,7 @@ async function releaseOrder(db, order, { now = new Date() } = {}) {
  * Returns { orderNumber, razorpayOrderId, amountPaise, currency, expiresAt }.
  */
 async function createOrder(db, razorpay, uid, shippingAddress, { now = new Date() } = {}) {
+    await releaseExpiredOrders(db, { now });
     const pending = await db.collection("orders").find({ userUid: uid, status: "pending_payment" }).toArray();
     for (const order of pending) await releaseOrder(db, order, { now });
 
@@ -162,4 +177,4 @@ async function payOrder(db, razorpay, uid, { razorpayOrderId, razorpayPaymentId,
     return publicOrder({ ...order, ...paid, status: "paid" });
 }
 
-module.exports = { createOrder, releaseOrder, payOrder, publicOrder };
+module.exports = { createOrder, releaseOrder, releaseExpiredOrders, payOrder, publicOrder };

@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 import { startTestDb } from "./helpers.js";
 
 const require = createRequire(import.meta.url);
-const { createOrder, releaseOrder } = require("../src/services/orders");
+const { createOrder, releaseOrder, releaseExpiredOrders } = require("../src/services/orders");
 const { addItem } = require("../src/services/cart");
 const { AppError } = require("../src/errors");
 
@@ -252,5 +252,49 @@ describe("payOrder", () => {
         const saved = await ctx.db.collection("orders").findOne({ orderNumber: started.orderNumber });
         expect(saved).toMatchObject({ status: "cancelled", payment: { razorpayPaymentId: "pay_7Z", refundNeeded: true } });
         expect(await stockOf(a)).toBe(1);
+    });
+});
+
+describe("releaseExpiredOrders", () => {
+    const afterExpiry = new Date("2026-12-18T10:15:00Z"); // exactly 15 minutes after `now`
+    const startFor = async (uid, stock = 10, qty = 3) => {
+        const a = await makeBook({ stock });
+        await addItem(ctx.db, uid, String(a), qty);
+        await createOrder(ctx.db, razorpayThatSays(`order_${uid}`), uid, address, { now });
+        return a;
+    };
+
+    it("cancels pending orders that have run out of time and gives their stock back", async () => {
+        const a = await startFor("u1");
+        expect(await stockOf(a)).toBe(7);
+        expect(await releaseExpiredOrders(ctx.db, { now: afterExpiry })).toBe(1);
+        expect(await stockOf(a)).toBe(10);
+        expect((await ctx.db.collection("orders").findOne({})).status).toBe("cancelled");
+    });
+
+    it("leaves orders that still have time, and orders that were paid", async () => {
+        const waiting = await startFor("u1");
+        const paid = await startFor("u2");
+        await ctx.db.collection("orders").updateOne({ userUid: "u2" }, { $set: { status: "paid" } });
+        expect(await releaseExpiredOrders(ctx.db, { now: new Date("2026-12-18T10:14:59Z") })).toBe(0);
+        expect(await releaseExpiredOrders(ctx.db, { now: afterExpiry })).toBe(1);
+        expect(await stockOf(waiting)).toBe(10);
+        expect(await stockOf(paid)).toBe(7);
+    });
+
+    it("runs whenever someone starts a checkout, so a stale hold does not keep a book off the shelf", async () => {
+        const a = await makeBook({ stock: 3 });
+        await addItem(ctx.db, "u1", String(a), 3);
+        await createOrder(ctx.db, razorpayThatSays("order_u1"), "u1", address, { now });
+        expect(await stockOf(a)).toBe(0);
+
+        // u2 put the book in the cart before it ran out
+        await ctx.db.collection("carts").insertOne({ userUid: "u2", items: [{ bookId: a, qty: 1 }] });
+        await expect(createOrder(ctx.db, razorpayThatSays("order_u2"), "u2", address, { now })).rejects.toMatchObject({ statusCode: 409 });
+
+        // u1's time runs out, so u2 can buy
+        const result = await createOrder(ctx.db, razorpayThatSays("order_u2"), "u2", address, { now: afterExpiry });
+        expect(result.razorpayOrderId).toBe("order_u2");
+        expect(await stockOf(a)).toBe(2);
     });
 });

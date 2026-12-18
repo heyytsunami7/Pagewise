@@ -193,15 +193,28 @@ Adding an archived or missing book gives 404; a sold-out one gives 409 `OUT_OF_S
 
 Needs a login. Starts the payment for the cart.
 
-| Method | Path        | What it does                                                                                                                                                                 |
-| ------ | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| POST   | `/checkout`        | Body: the shipping address (`name`, `phone`, `line1`, `line2?`, `city`, `state`, `pincode`). 201 `{ orderNumber, razorpayOrderId, amountPaise, currency, expiresAt, keyId }` |
+| Method | Path               | What it does                                                                                                                                                                                                                                                      |
+| ------ | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| POST   | `/checkout`        | Body: the shipping address (`name`, `phone`, `line1`, `line2?`, `city`, `state`, `pincode`). 201 `{ orderNumber, razorpayOrderId, amountPaise, currency, expiresAt, keyId }`                                                                                      |
 | POST   | `/checkout/verify` | Body: `{ razorpayOrderId, razorpayPaymentId, razorpaySignature }` from the payment window. 200 `{ order }` once paid (asking again returns it). 400 if the signature is wrong, 404 not your order, 409 if the order timed out and the books sold out (refund due) |
 
 The amount comes from the cart, never from the request. The books are set aside for 15 minutes as
 a `pending_payment` order, and starting again cancels the earlier one. 400 for an empty cart or a
 bad address, 409 `OUT_OF_STOCK` (with `details.lines`) if a book is gone or short, 503 if the
 Razorpay keys are not set, 502 if Razorpay does not answer.
+
+### Orders
+
+Needs a login. Shows the user's own paid orders; a checkout that was never paid for is not an order yet.
+
+| Method | Path                   | What it does                                                                                    |
+| ------ | ---------------------- | ----------------------------------------------------------------------------------------------- |
+| GET    | `/orders`              | `?page=1&limit=10` (limit up to 50). `{ orders, total, page, limit, totalPages }`, newest first |
+| GET    | `/orders/:orderNumber` | `{ order }`. 404 if it is not yours or was never paid                                           |
+
+An order has `orderNumber`, `status` (`paid`, `shipped` or `delivered`), `items` (title, authors, cover,
+unit price, qty and line total as they were when it was bought), `totals`, `shippingAddress`, `paidAt`
+and `createdAt`. Payment ids are never sent.
 
 ### Admin
 

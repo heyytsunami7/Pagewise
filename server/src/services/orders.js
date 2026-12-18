@@ -177,4 +177,35 @@ async function payOrder(db, razorpay, uid, { razorpayOrderId, razorpayPaymentId,
     return publicOrder({ ...order, ...paid, status: "paid" });
 }
 
-module.exports = { createOrder, releaseOrder, releaseExpiredOrders, payOrder, publicOrder };
+// The shopper's own orders are the ones that were paid; a pending or cancelled checkout is not an order yet.
+const PAID_STATUSES = ["paid", "shipped", "delivered"];
+
+/**
+ * One page of the user's paid orders, newest first: { orders, total, page, limit, totalPages }.
+ * Each order is the shopper's view (see publicOrder).
+ */
+async function listOrders(db, uid, { page, limit }) {
+    const filter = { userUid: uid, status: { $in: PAID_STATUSES } };
+    const orders = db.collection("orders");
+    const [found, total] = await Promise.all([
+        orders
+            .find(filter)
+            .sort({ createdAt: -1 })
+            .skip((page - 1) * limit)
+            .limit(limit)
+            .toArray(),
+        orders.countDocuments(filter),
+    ]);
+    return { orders: found.map(publicOrder), total, page, limit, totalPages: Math.ceil(total / limit) };
+}
+
+/** One of the user's paid orders by its number (any case). 404 if it is not theirs, or not paid. */
+async function getOrder(db, uid, orderNumber) {
+    const order = await db
+        .collection("orders")
+        .findOne({ userUid: uid, orderNumber: orderNumber.toUpperCase(), status: { $in: PAID_STATUSES } });
+    if (!order) throw AppError.notFound("Order not found");
+    return publicOrder(order);
+}
+
+module.exports = { createOrder, releaseOrder, releaseExpiredOrders, payOrder, publicOrder, listOrders, getOrder };

@@ -228,6 +228,8 @@ Needs a verified email listed in `ADMIN_EMAILS`. No token gives 401, a non-admin
 | PATCH  | `/admin/books/:id`         | `{ book }`. Send only the fields to change. 404 if missing          |
 | DELETE | `/admin/books/:id`         | `{ archived, deleted }`. Ordered books are archived, others deleted |
 | POST   | `/admin/books/:id/restore` | `{ book }` (an archived book is active again)                       |
+| GET    | `/admin/orders`            | `?status=all\|paid\|shipped\|delivered\|refund&page=1&limit=20`. `{ orders, total, page, limit, totalPages }`, newest first |
+| PATCH  | `/admin/orders/:orderNumber` | `{ "status": "shipped" }` or `"delivered"`. One step at a time (paid, shipped, delivered); 409 otherwise |
 
 To remove an optional field from a book, send it as `null` in the PATCH: `readUrl`, `externalUrl`,
 `isbn`, `pageCount` and `publishedYear` can be cleared this way (the others are required).
@@ -235,3 +237,7 @@ To remove an optional field from a book, send it as `null` in the PATCH: `readUr
 `GET /admin/books` takes the same `page`, `limit`, `q` and `category` as the public list,
 plus `status` (`active` (default), `archived`, `all`) and `sort` (`newest`, `title`,
 `price_asc`, `price_desc`, `stock_asc`). `q` also matches an exact ISBN.
+
+`GET /admin/orders` lists paid orders (`all` is paid, shipped and delivered), with the buyer's `userUid` and
+the Razorpay `payment` ids. `refund` lists orders that were cancelled after the shopper paid because the
+books had sold out; refund those by hand in the Razorpay dashboard.

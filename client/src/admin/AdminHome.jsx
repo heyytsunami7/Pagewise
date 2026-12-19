@@ -20,6 +20,13 @@ export default function AdminHome() {
                     <strong className="block font-display text-3xl font-black uppercase leading-none">Books</strong>
                     <span className="mt-2 block font-mono text-[12.5px] font-bold leading-[normal]">Search, edit, archive &rarr;</span>
                 </Link>
+                <Link
+                    to="/admin/orders"
+                    className="block border-2.5 border-ink bg-acc p-6 text-k transition-[transform,box-shadow] duration-[120ms] hover:-translate-x-1 hover:-translate-y-1 hover:shadow-hard-lg motion-reduce:transition-none"
+                >
+                    <strong className="block font-display text-3xl font-black uppercase leading-none">Orders</strong>
+                    <span className="mt-2 block font-mono text-[12.5px] font-bold leading-[normal]">Ship and deliver &rarr;</span>
+                </Link>
             </div>
         </div>
     );

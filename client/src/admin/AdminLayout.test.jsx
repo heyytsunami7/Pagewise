@@ -43,6 +43,7 @@ describe("AdminLayout", () => {
         expect(within(nav).getAllByRole("link").map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
             ["Overview", "/admin"],
             ["Books", "/admin/books"],
+            ["Orders", "/admin/orders"],
         ]);
     });
 

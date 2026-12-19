@@ -19,7 +19,7 @@ import AdminBooks from "../admin/AdminBooks";
 import AddBook from "../admin/AddBook";
 import EditBook from "../admin/EditBook";
 import { adminBookLoader } from "../api/adminBooks";
-
+import AdminOrders from "../admin/AdminOrders";
 const router = createBrowserRouter([
   {
     path: "/",
@@ -57,6 +57,7 @@ const router = createBrowserRouter([
           { path: "books", element: <AdminBooks /> },
           { path: "books/new", element: <AddBook /> },
           { path: "books/:id/edit", element: <EditBook />, loader: adminBookLoader },
+          { path: "orders", element: <AdminOrders /> },
           { path: "*", element: <NotFound /> },
         ],
       },

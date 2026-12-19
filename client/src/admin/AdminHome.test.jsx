@@ -27,9 +27,10 @@ describe("AdminHome", () => {
         expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Welcome, boss@example.com");
     });
 
-    it("links to the books section", () => {
+    it("links to the books and orders sections", () => {
         show({ email: "boss@example.com" });
         expect(screen.getByRole("link", { name: /Books/ }).getAttribute("href")).toBe("/admin/books");
+        expect(screen.getByRole("link", { name: /Orders/ }).getAttribute("href")).toBe("/admin/orders");
     });
 
     it("sets the tab title", () => {

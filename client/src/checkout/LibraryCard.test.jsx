@@ -64,6 +64,15 @@ describe("LibraryCard", () => {
         expect(screen.getByText("Order placed. This is a demo store, so nothing will ship.")).toBeTruthy();
     });
 
+    it("says the order is on its way once shipped, and delivered once delivered", () => {
+        show(order({ status: "shipped" }));
+        expect(screen.getByText("Shipped. It is on its way to you.")).toBeTruthy();
+        cleanup();
+        show(order({ status: "delivered" }));
+        expect(screen.getByText("Delivered. Happy reading!")).toBeTruthy();
+        expect(screen.queryByText(/demo store/)).toBeNull();
+    });
+
     it("falls back to a blank name line when the order has no address", () => {
         show(order({ shippingAddress: undefined }));
         expect(screen.getByText("NAME: ______________")).toBeTruthy();

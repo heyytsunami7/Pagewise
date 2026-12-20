@@ -11,6 +11,9 @@ function dueDate(from, days) {
     return date.toLocaleDateString("en-IN", { day: "2-digit", month: "short" }).toUpperCase();
 }
 
+// What the note under the card says once the admin has moved the order on; a paid order keeps the demo notice.
+const NOTE = { shipped: "Shipped. It is on its way to you.", delivered: "Delivered. Happy reading!" };
+
 // One ruled line of the card (28px, to sit on the lines of the paper).
 const ROW = "flex h-7 items-center justify-between gap-2.5";
 
@@ -63,7 +66,7 @@ export default function LibraryCard({ order }) {
                     <li key={`blank-${i}`} aria-hidden="true" className={ROW} />
                 ))}
             </ul>
-            <p className="mt-2 text-[11.5px] leading-[1.4] text-[#6b6660]">Order placed. This is a demo store, so nothing will ship.</p>
+            <p className="mt-2 text-[11.5px] leading-[1.4] text-[#6b6660]">{NOTE[order.status] ?? "Order placed. This is a demo store, so nothing will ship."}</p>
         </section>
     );
 }

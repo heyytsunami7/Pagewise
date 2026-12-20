@@ -9,6 +9,7 @@ The rebuilt Pagewise: a full rewrite of the first version, which is kept under t
 - Home page with a hero, search suggestions, best sellers, new arrivals and category tiles
 - Shop page with search, category, price and availability filters, sorting and paging in the address
 - Book pages with a free reading link where the book is public domain
+- Shipping, Returns and Contact pages, linked from the footer
 
 ### Cart and checkout
 

@@ -33,6 +33,7 @@ Copy `.env.example` to `.env`.
 | `/`                     | Home                  | everyone  |
 | `/shop`                 | Shop, filters, search | everyone  |
 | `/book/:id`             | One book              | everyone  |
+| `/shipping`, `/returns`, `/contact` | Help pages, linked from the footer | everyone |
 | `/checkout`             | Address and payment   | logged in |
 | `/orders`               | My orders             | logged in |
 | `/login`, `/sign-up`    | Log in, sign up       | everyone  |

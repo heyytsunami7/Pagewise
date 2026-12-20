@@ -1,21 +1,20 @@
 # Security Policy
 
-## Supported Versions
+## Supported versions
 
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
+Only the latest release (the `main` branch) gets fixes.
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 5.1.x   | :white_check_mark: |
-| 5.0.x   | :x:                |
-| 4.0.x   | :white_check_mark: |
-| < 4.0   | :x:                |
+## Reporting a vulnerability
 
-## Reporting a Vulnerability
+Please do not open a public issue. On GitHub, open this repository's **Security** tab and choose
+**Report a vulnerability** to send a private report. Include what you found, how to reproduce it,
+and what it lets someone do.
 
-Use this section to tell people how to report a vulnerability.
+This is a small hobby project, so replies may take a few days.
 
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.
+## Keeping secrets safe
+
+- `.env` files are ignored by git. Never commit one. `.env.example` files hold names only.
+- Anything starting with `VITE_` is built into the web page and public.
+- The Razorpay keys, the Firebase service account and `CRON_SECRET` live only on the server.
+- Payments run in Razorpay test mode; no real card is charged.

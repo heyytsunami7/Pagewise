@@ -230,6 +230,7 @@ Needs a verified email listed in `ADMIN_EMAILS`. No token gives 401, a non-admin
 | POST   | `/admin/books/:id/restore` | `{ book }` (an archived book is active again)                       |
 | GET    | `/admin/orders`            | `?status=all\|paid\|shipped\|delivered\|refund&page=1&limit=20`. `{ orders, total, page, limit, totalPages }`, newest first |
 | PATCH  | `/admin/orders/:orderNumber` | `{ "status": "shipped" }` or `"delivered"`. One step at a time (paid, shipped, delivered); 409 otherwise |
+| GET    | `/admin/stats`                 | `{ totals, daily, topBooks }`: revenue, orders, orders to ship, low-stock books, the last 30 days (UTC days) and the 5 best sellers |
 
 To remove an optional field from a book, send it as `null` in the PATCH: `readUrl`, `externalUrl`,
 `isbn`, `pageCount` and `publishedYear` can be cleared this way (the others are required).

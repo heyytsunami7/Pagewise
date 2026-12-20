@@ -90,6 +90,10 @@ on every push in GitHub Actions (`.github/workflows/ci.yml`).
 - Book data and covers come from Open Library and Project Gutenberg. Prices and stock are generated
   demo data.
 
+## Deploy
+
+See [DEPLOY.md](DEPLOY.md) for putting it on Vercel.
+
 ## Security
 
 See [SECURITY.md](SECURITY.md).

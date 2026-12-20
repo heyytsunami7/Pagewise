@@ -69,14 +69,17 @@ const router = createBrowserRouter([
   {
     path: "/sign-up",
     element: <Signup />,
+    errorElement: <ErrorPage />,
   },
   {
     path: "/login",
     element: <Login />,
+    errorElement: <ErrorPage />,
   },
   {
     path: "logout",
     element: <Logout />,
+    errorElement: <ErrorPage />,
   },
 ]);
 

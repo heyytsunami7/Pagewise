@@ -32,6 +32,7 @@ Copy `.env.example` to `.env` and fill it in. Use a dev database name (ending in
 | `FIREBASE_SERVICE_ACCOUNT_KEY`           | Service account JSON on one line                                |
 | `ADMIN_EMAILS`                           | Comma-separated. Empty means nobody is admin                    |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Test-mode keys, used from Phase 7                               |
+| `CRON_SECRET`                            | Any long random string. Vercel sends it to `/cron/release-orders`; unset, that route refuses everyone |
 | `CATALOG_USER_AGENT`                     | Optional. Sent by the catalog fetch scripts; include your email |
 | `ALLOW_PROD_SEED`                        | Only set in the terminal, never in `.env`. See "Seed" below     |
 

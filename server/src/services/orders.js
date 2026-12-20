@@ -52,9 +52,11 @@ async function releaseOrder(db, order, { now = new Date() } = {}) {
  * Cancel every pending order whose time has run out and give its stock back. Returns how many
  * were cancelled. Orders that were paid a moment ago are left alone (releaseOrder checks).
  *
- * shortcut: nothing runs this on a timer; it runs whenever anyone starts a checkout, so books held
- * by an abandoned checkout come back when the next shopper pays. Call it from a scheduled job
- * (a Vercel cron) when deploying if shelves should refill sooner.
+ * It runs whenever anyone starts a checkout, and from GET /cron/release-orders (a Vercel cron, see
+ * vercel.json), so books held by an abandoned checkout come back.
+ *
+ * shortcut: Vercel's free plan runs a cron once a day, so between runs a held book can wait up to a
+ * day if nobody starts a checkout; call the route from a more frequent scheduler if that matters.
  */
 async function releaseExpiredOrders(db, { now = new Date() } = {}) {
     const expired = await db.collection("orders").find({ status: "pending_payment", expiresAt: { $lte: now } }).toArray();

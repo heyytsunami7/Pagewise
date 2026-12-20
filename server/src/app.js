@@ -18,6 +18,7 @@ const checkoutRouter = require("./routes/checkout");
 const ordersRouter = require("./routes/orders");
 const adminOrdersRouter = require("./routes/adminOrders");
 const adminStatsRouter = require("./routes/adminStats");
+const cronRouter = require("./routes/cron");
 const { createRazorpay } = require("./services/razorpay");
 /**
  * Builds the Express app from injected dependencies. It never connects to a database
@@ -58,6 +59,7 @@ function createApp({ config, getDb, verifyIdToken, logger, razorpay }) {
   app.use(adminBooksRouter({ getDb, auth }));
   app.use(adminOrdersRouter({ getDb, auth }));
   app.use(adminStatsRouter({ getDb, auth }));
+  app.use(cronRouter({ getDb, secret: config.CRON_SECRET }));
   app.use(notFoundHandler);
   app.use(errorHandler);
 

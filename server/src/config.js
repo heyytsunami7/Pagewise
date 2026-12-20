@@ -25,6 +25,7 @@ const configSchema = z.object({
   FIREBASE_SERVICE_ACCOUNT_KEY: z.string().optional(),
   RAZORPAY_KEY_ID: z.string().optional(),
   RAZORPAY_KEY_SECRET: z.string().optional(),
+  CRON_SECRET: z.string().optional(),
 });
 
 function formatZodErrors(error) {

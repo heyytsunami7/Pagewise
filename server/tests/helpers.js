@@ -22,13 +22,14 @@ export const TOKENS = {
 
 export const bearer = (tokenName) => ({ Authorization: `Bearer ${tokenName}` });
 
-export function makeApp({ db = null, adminEmails = "boss@example.com", razorpay } = {}) {
+export function makeApp({ db = null, adminEmails = "boss@example.com", razorpay, cronSecret } = {}) {
   const config = parseConfig({
     NODE_ENV: "test",
     MONGODB_URI: "mongodb://unused",
     DB_NAME: "bookstore_test",
     ADMIN_EMAILS: adminEmails,
     CORS_ORIGINS: "http://localhost:5173",
+    CRON_SECRET: cronSecret,
   });
   const getDb = async () => {
     if (!db) throw new Error("No test database was provided");

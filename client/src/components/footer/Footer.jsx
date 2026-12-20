@@ -11,11 +11,10 @@ const SHOP = [
     { label: "New arrivals", to: "/#new" },
     { label: "Best sellers", to: "/#best" },
 ];
-// shortcut: there are no Shipping, Returns or Contact pages yet, so these go to the home page. Point them at real pages when they exist.
 const HELP = [
-    { label: "Shipping", to: "/" },
-    { label: "Returns", to: "/" },
-    { label: "Contact us", to: "/" },
+    { label: "Shipping", to: "/shipping" },
+    { label: "Returns", to: "/returns" },
+    { label: "Contact us", to: "/contact" },
 ];
 
 const HEADING = "mb-3 font-mono text-[13px] font-bold uppercase leading-[normal] tracking-[.08em] text-acc";

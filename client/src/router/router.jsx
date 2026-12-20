@@ -9,6 +9,7 @@ import Shop from "../shop/Shop";
 import SingleBook from "../shop/SingleBook";
 import Checkout from "../checkout/Checkout";
 import MyOrders from "../orders/MyOrders";
+import HelpPage from "../help/HelpPage";
 import Signup from "../components/Signup";
 import Login from "../components/Login";
 import Logout from "../components/Logout";
@@ -35,6 +36,10 @@ const router = createBrowserRouter([
           { path: "/shop", element: <Shop /> },
           // public: the API lets guests read any book
           { path: "/book/:id", element: <SingleBook />, loader: bookLoader },
+          // the footer's Help links
+          { path: "/shipping", element: <HelpPage page="shipping" /> },
+          { path: "/returns", element: <HelpPage page="returns" /> },
+          { path: "/contact", element: <HelpPage page="contact" /> },
           // for logged-in shoppers: others are sent to log in and come back
           { path: "/checkout", element: <UserRoute><Checkout /></UserRoute> },
           { path: "/orders", element: <UserRoute><MyOrders /></UserRoute> },

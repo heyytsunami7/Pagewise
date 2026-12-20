@@ -29,7 +29,8 @@ describe("Footer", () => {
     it("has the column headings and the Help links", () => {
         show();
         expect(screen.getAllByRole("heading", { level: 4 }).map((h) => h.textContent)).toEqual(["Shop", "Help", "Book news"]);
-        for (const name of ["Shipping", "Returns", "Contact us"]) expect(screen.getByRole("link", { name })).toBeTruthy();
+        const hrefs = ["Shipping", "Returns", "Contact us"].map((name) => screen.getByRole("link", { name }).getAttribute("href"));
+        expect(hrefs).toEqual(["/shipping", "/returns", "/contact"]);
     });
 
     it("shows this year's copyright and the closing folio", () => {

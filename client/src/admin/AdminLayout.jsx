@@ -9,6 +9,7 @@ import { useAuthStore } from "@/store/authStore";
 const SECTIONS = [
     { to: "/admin", label: "Overview", end: true },
     { to: "/admin/books", label: "Books" },
+    { to: "/admin/orders", label: "Orders" },
 ];
 
 const LINK =

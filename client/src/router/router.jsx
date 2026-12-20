@@ -24,6 +24,8 @@ const router = createBrowserRouter([
   {
     path: "/",
     element: <App />,
+    // a crash in the layout itself (the navbar, the footer); pages have their own, below
+    errorElement: <ErrorPage />,
     children: [
       {
         // pathless: it only gives every public page the same errorElement, shown inside the layout
@@ -49,6 +51,7 @@ const router = createBrowserRouter([
         <AdminLayout />
       </AdminRoute>
     ),
+    errorElement: <ErrorPage />,
     children: [
       {
         errorElement: <ErrorPage />,

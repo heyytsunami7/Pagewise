@@ -12,13 +12,16 @@ import { RouterProvider } from 'react-router-dom'
 import router from './router/router.jsx'
 import { useAuthStore } from "./store/authStore.js"
 import Toaster from "./components/Toaster.jsx"
+import ErrorBoundary from "./components/ErrorBoundary.jsx"
 // Start listening to Firebase login state once, before the first render.
 useAuthStore.getState().init()
 // Follow the system light/dark setting until the visitor picks one.
 useThemeStore.getState().init()
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <RouterProvider router={router} />
-    <Toaster />
+    <ErrorBoundary>
+      <RouterProvider router={router} />
+      <Toaster />
+    </ErrorBoundary>
   </React.StrictMode>,
 )

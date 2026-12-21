@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /admin
+Disallow: /checkout
+Disallow: /orders
+Disallow: /login
+Disallow: /sign-up

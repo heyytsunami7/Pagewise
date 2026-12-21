@@ -1,5 +1,4 @@
 import { createBrowserRouter } from "react-router-dom";
-import AdminHome from "../admin/AdminHome";
 import AdminLayout from "../admin/AdminLayout";
 import AdminRoute from "../PrivateRoute/AdminRoute";
 import UserRoute from "../PrivateRoute/UserRoute";
@@ -7,8 +6,6 @@ import App from "../App";
 import Home from "../home/Home";
 import Shop from "../shop/Shop";
 import SingleBook from "../shop/SingleBook";
-import Checkout from "../checkout/Checkout";
-import MyOrders from "../orders/MyOrders";
 import HelpPage from "../help/HelpPage";
 import Signup from "../components/Signup";
 import Login from "../components/Login";
@@ -16,11 +13,24 @@ import Logout from "../components/Logout";
 import ErrorPage from "../components/ErrorPage";
 import NotFound from "../components/NotFound";
 import { bookLoader } from "../api/books";
-import AdminBooks from "../admin/AdminBooks";
-import AddBook from "../admin/AddBook";
-import EditBook from "../admin/EditBook";
 import { adminBookLoader } from "../api/adminBooks";
-import AdminOrders from "../admin/AdminOrders";
+
+// Pages that are only downloaded when someone first opens them, so the first visit stays small.
+// page(() => import("../x/X")) is a route that shows X; userPage keeps everyone but logged-in
+// shoppers out. The /admin pages sit under AdminRoute, which keeps everyone but admins out.
+const page = (load) => ({
+  lazy: async () => {
+    const { default: Page } = await load();
+    return { element: <Page /> };
+  },
+});
+const userPage = (load) => ({
+  lazy: async () => {
+    const { default: Page } = await load();
+    return { element: <UserRoute><Page /></UserRoute> };
+  },
+});
+
 const router = createBrowserRouter([
   {
     path: "/",
@@ -41,8 +51,8 @@ const router = createBrowserRouter([
           { path: "/returns", element: <HelpPage page="returns" /> },
           { path: "/contact", element: <HelpPage page="contact" /> },
           // for logged-in shoppers: others are sent to log in and come back
-          { path: "/checkout", element: <UserRoute><Checkout /></UserRoute> },
-          { path: "/orders", element: <UserRoute><MyOrders /></UserRoute> },
+          { path: "/checkout", ...userPage(() => import("../checkout/Checkout")) },
+          { path: "/orders", ...userPage(() => import("../orders/MyOrders")) },
           { path: "*", element: <NotFound /> },
         ],
       },
@@ -61,11 +71,11 @@ const router = createBrowserRouter([
       {
         errorElement: <ErrorPage />,
         children: [
-          { index: true, element: <AdminHome /> },
-          { path: "books", element: <AdminBooks /> },
-          { path: "books/new", element: <AddBook /> },
-          { path: "books/:id/edit", element: <EditBook />, loader: adminBookLoader },
-          { path: "orders", element: <AdminOrders /> },
+          { index: true, ...page(() => import("../admin/AdminHome")) },
+          { path: "books", ...page(() => import("../admin/AdminBooks")) },
+          { path: "books/new", ...page(() => import("../admin/AddBook")) },
+          { path: "books/:id/edit", ...page(() => import("../admin/EditBook")), loader: adminBookLoader },
+          { path: "orders", ...page(() => import("../admin/AdminOrders")) },
           { path: "*", element: <NotFound /> },
         ],
       },

@@ -14,6 +14,8 @@ Two Vercel projects from one repository: the **server** (the API, with its daily
 
 1. Vercel → **Add New → Project** → import this repository.
 2. **Root Directory:** `server`. **Framework Preset:** Other. Leave the build settings empty.
+   Under **Settings → General → Node.js Version** pick 22.x or 24.x: the database driver needs
+   Node 22.24 or newer (`engines` in `server/package.json`).
 3. Add these environment variables (Production):
 
 | Variable                                 | Value                                                                           |

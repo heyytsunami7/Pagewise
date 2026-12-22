@@ -23,6 +23,12 @@ const show = (url = "/admin") =>
     );
 
 describe("AdminLayout", () => {
+    it("starts with a skip link that leads to the main area", () => {
+        show();
+        expect(screen.getByRole("link", { name: "Skip to content" }).getAttribute("href")).toBe("#main");
+        expect(screen.getByRole("main").id).toBe("main");
+    });
+
     it("shows the page inside the main area", () => {
         show();
         expect(within(screen.getByRole("main")).getByText("overview page")).toBeTruthy();

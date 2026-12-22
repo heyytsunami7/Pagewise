@@ -4,6 +4,7 @@ import SpineShelf from "@/components/SpineShelf";
 import Footer from "@/components/footer/Footer";
 import Bookmark from "@/components/Bookmark";
 import ScrollManager from "@/components/ScrollManager";
+import SkipLink from "@/components/SkipLink";
 import CartDrawer from "@/cart/CartDrawer";
 import { useCartSync } from "@/hooks/useCartSync";
 import { useCartDrawer } from "@/store/cartDrawerStore";
@@ -18,9 +19,10 @@ function App() {
   const showCart = useCartDrawer((state) => state.show);
   return (
     <>
+      <SkipLink />
       <ScrollManager />
       <Navbar cartCount={cartCount} onCartClick={showCart} />
-      <main className="min-h-screen">
+      <main id="main" tabIndex={-1} className="min-h-screen focus:outline-none">
         <Outlet />
       </main>
       <SpineShelf />

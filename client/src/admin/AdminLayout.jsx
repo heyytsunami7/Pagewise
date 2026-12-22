@@ -1,6 +1,7 @@
 import { Link, NavLink, Outlet } from "react-router-dom";
 import inkLogo from "@/assets/logo/pagewise-wordmark-ink.png";
 import creamLogo from "@/assets/logo/pagewise-wordmark-cream.png";
+import SkipLink from "@/components/SkipLink";
 import ThemeToggle from "@/components/nav/ThemeToggle";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/store/authStore";
@@ -25,6 +26,7 @@ export default function AdminLayout() {
 
     return (
         <div className="min-h-screen bg-paper text-ink">
+            <SkipLink />
             <header className="sticky top-0 z-30 border-b-2.5 border-ink bg-paper pt-[env(safe-area-inset-top,0px)]">
                 <div className="mx-auto flex h-[68px] max-w-[1320px] items-center gap-4 px-6 lt560:gap-3">
                     <Link to="/admin" aria-label="Pagewise admin" className="flex items-center">
@@ -56,7 +58,7 @@ export default function AdminLayout() {
                         </NavLink>
                     ))}
                 </nav>
-                <main className="min-w-0">
+                <main id="main" tabIndex={-1} className="min-w-0 focus:outline-none">
                     <Outlet />
                 </main>
             </div>

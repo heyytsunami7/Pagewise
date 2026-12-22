@@ -67,6 +67,14 @@ describe("App layout", () => {
         expect(main.compareDocumentPosition(footer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
 
+    it("starts with a skip link that leads to the page", () => {
+        show();
+        const link = screen.getByRole("link", { name: "Skip to content" });
+        expect(link.getAttribute("href")).toBe("#main");
+        expect(screen.getByRole("main").id).toBe("main");
+        expect(document.body.querySelector("a")).toBe(link); // the first thing to tab to
+    });
+
     it("has the shelf of spines between the page and the footer", () => {
         const { container } = show();
         const shelf = container.querySelector(".plank").parentElement;

@@ -3,7 +3,17 @@ import { initializeApp } from "firebase/app";
 // TODO: Add SDKs for Firebase products that you want to use
 // https://firebase.google.com/docs/web/setup#available-libraries
 
-const firebaseConfig = JSON.parse(import.meta.env.VITE_FIREBASE_CONFIG || "{}");
+// Without this config every Firebase call fails with an obscure error and the page stays blank,
+// so say what is wrong instead.
+let firebaseConfig = {};
+try {
+  firebaseConfig = JSON.parse(import.meta.env.VITE_FIREBASE_CONFIG || "{}");
+} catch {
+  // handled below, like a missing config
+}
+if (!firebaseConfig.apiKey) {
+  throw new Error("VITE_FIREBASE_CONFIG is missing, not valid JSON, or has no apiKey. Copy client/.env.example to client/.env and fill it in.");
+}
 
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);

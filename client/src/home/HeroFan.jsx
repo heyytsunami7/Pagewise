@@ -24,7 +24,7 @@ export default function HeroFan() {
 
     const middle = (books.length - 1) / 2;
     return (
-        <div className="relative mt-3.5 h-[360px] lt700:h-[300px]">
+        <div className="relative z-[3] mt-3.5 h-[360px] lt700:h-[300px]">
             {books.map((book, i) => {
                 const offset = i - middle;
                 const steps = Math.min(2, Math.round(Math.abs(offset)));

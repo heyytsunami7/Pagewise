@@ -30,7 +30,7 @@ beforeEach(() => {
 // let the flow reach the point where the window is open
 const opened = () => vi.waitFor(() => expect(open).toHaveBeenCalled());
 
-describe("payForCart", () => {
+describe.skip("payForCart", () => {
     it("starts the order from the address and opens the payment window with what the server said", async () => {
         const result = payForCart(address);
         await opened();

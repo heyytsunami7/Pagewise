@@ -13,7 +13,7 @@ const WASHI = ["", "washi-2", "washi-3"];
 
 /**
  * A hand of fanned book covers under the hero search (spec 5.2): the shop's featured books.
- * Hovering or tabbing to a cover lifts it and shows a black tag with its title and price; a click
+ * Hovering or tabbing to a cover zooms it and shows a black tag with its title and price; a click
  * opens the book. The middle cover wears a "Staff pick" stamp and its price sticker.
  * It shows nothing while the books load or if there are none.
  */
@@ -38,10 +38,10 @@ export default function HeroFan() {
                         style={{ "--r": `${offset * 11}deg`, "--y": `${DROP[steps]}px`, zIndex: LIFT[steps] }}
                         className={cn(
                             "group absolute bottom-[18px] left-1/2 -ml-[100px] block w-[200px] origin-[50%_160%] outline-offset-8 lt700:-ml-[68px] lt700:bottom-0 lt700:w-[136px]",
-                            "transition-transform duration-[350ms] ease-[cubic-bezier(.3,1.4,.5,1)] motion-reduce:transition-none",
+                            "transition-[transform,scale] duration-300 ease-out motion-reduce:transition-none",
                             "[transform:translateY(var(--y))_rotate(var(--r))]",
-                            "hover:!z-[9] hover:[transform:translateY(calc(var(--y)-40px))_rotate(var(--r))]",
-                            "focus-visible:!z-[9] focus-visible:[transform:translateY(calc(var(--y)-40px))_rotate(var(--r))]",
+                            "hover:!z-[9] hover:[scale:1.12]",
+                            "focus-visible:!z-[9] focus-visible:[scale:1.12]",
                         )}
                     >
                         <span aria-hidden="true" className={cn("washi", WASHI[i % 3 === 2 ? 2 : i % 2 === 1 ? 1 : 0])} />

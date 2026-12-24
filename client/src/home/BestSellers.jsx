@@ -1,5 +1,4 @@
 import BookCard from "@/components/book/BookCard";
-import MarginNote from "@/components/MarginNote";
 import SectionHeading from "@/components/SectionHeading";
 import EmptyState from "@/components/ui/empty-state";
 import Skeleton from "@/components/ui/skeleton";
@@ -24,7 +23,6 @@ export default function BestSellers() {
                 <SectionHeading
                     chapter="Chapter 4"
                     title={<>Best <em className="wavy">sellers</em></>}
-                    note={<MarginNote className="right-[150px] top-0.5">what everyone is reading</MarginNote>}
                     more={{ to: "/shop", label: "See all books" }}
                 />
                 {data && books.length === 0 ? (

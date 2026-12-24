@@ -1,7 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import Contours from "@/components/Contours";
 import Halftone from "@/components/Halftone";
-import MarginNote from "@/components/MarginNote";
 import TornEdge from "@/components/TornEdge";
 import HeroFan from "@/home/HeroFan";
 import HeroSearch from "@/home/HeroSearch";
@@ -34,9 +33,6 @@ export default function Hero({ stats }) {
                 </h1>
                 <div className="relative">
                     <HeroSearch onSearch={(q) => navigate(shopSearchPath(q))} onPick={(book) => navigate(`/book/${book._id}`)} />
-                    <MarginNote arrow="left" className="-bottom-[18px] right-[4%] lt1000:hidden">
-                        psst: try &quot;cosy mystery&quot;
-                    </MarginNote>
                 </div>
                 <PopularChips categories={categories?.categories} />
                 <HeroFan />

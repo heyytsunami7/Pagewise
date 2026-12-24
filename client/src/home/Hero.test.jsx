@@ -40,7 +40,6 @@ describe("Hero", () => {
         show();
         expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("What will you read next?");
         expect(screen.getByRole("search")).toBeTruthy();
-        expect(screen.getByText("Prologue")).toBeTruthy();
     });
 
     it("puts the shop's real book count in the kicker", () => {

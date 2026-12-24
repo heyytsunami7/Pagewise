@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import MarginNote from "@/components/MarginNote";
 import SectionHeading from "@/components/SectionHeading";
 import Skeleton from "@/components/ui/skeleton";
 import { useFetch } from "@/hooks/useFetch";
@@ -39,7 +38,6 @@ export default function CategoryTiles() {
                     chapter="Chapter 2"
                     title={<>Browse <em className="wavy">categories</em></>}
                     sub="Pick one to see its books in the shop."
-                    note={<MarginNote className="right-[5%] top-2">tap one to browse</MarginNote>}
                 />
                 <div className="grid grid-cols-3 gap-5 lt1000:grid-cols-2 lt700:grid-cols-1">
                     {!data

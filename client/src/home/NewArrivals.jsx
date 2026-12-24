@@ -1,5 +1,4 @@
 import BookCard from "@/components/book/BookCard";
-import MarginNote from "@/components/MarginNote";
 import SectionHeading from "@/components/SectionHeading";
 import TornEdge from "@/components/TornEdge";
 import EmptyState from "@/components/ui/empty-state";
@@ -24,7 +23,6 @@ export default function NewArrivals() {
                 <SectionHeading
                     chapter="Chapter 3"
                     title={<>New <em className="wavy">arrivals</em></>}
-                    note={<MarginNote className="right-[190px] top-0.5">just on the shelf!</MarginNote>}
                     more={{ to: "/shop", label: "See all books" }}
                 />
                 {data && books.length === 0 ? (

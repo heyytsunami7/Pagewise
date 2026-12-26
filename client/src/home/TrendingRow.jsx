@@ -1,7 +1,6 @@
 import { useRef } from "react";
 import { Link } from "react-router-dom";
 import BookCover from "@/components/book/BookCover";
-import MarginNote from "@/components/MarginNote";
 import PriceTag from "@/components/PriceTag";
 import SectionHeading from "@/components/SectionHeading";
 import TornEdge from "@/components/TornEdge";
@@ -41,7 +40,6 @@ export default function TrendingRow() {
                     chapter="Chapter 1"
                     title={<>Trending <em className="wavy">now</em></>}
                     sub={<>The <span className="circled">top 10</span> on the shelf right now</>}
-                    note={<MarginNote className="right-[130px] top-1.5 text-acc">swipe!</MarginNote>}
                 >
                     <div className="flex gap-3">
                         <button type="button" aria-label="Scroll trending left" onClick={() => scroll(-1)} className={cn(ARROW, "hover:-translate-x-1")}>

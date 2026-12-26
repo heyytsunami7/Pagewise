@@ -26,7 +26,7 @@ const SURFACE = { page: "", tint: "cutbg-tint", dark: "cutbg-foot" };
  *   staffPick  a "Staff pick" rubber stamp.
  *   surface    "page" (default), "tint" or "dark": the section behind the card, for the dog-ear.
  * A sold-out book gets a big "Sold out" stamp instead of the other stamps.
- * Hovering the cover, or tabbing into the card, flips the cover over to show the blurb.
+ * Hovering the cover, or tabbing into the card, zooms the cover in a little.
  */
 export default function BookCard({ book, index = 0, rank, isNew, staffPick, surface = "page", onAdd, className }) {
     const soldOut = stockStatus(book.stock).key === "out";
@@ -35,7 +35,7 @@ export default function BookCard({ book, index = 0, rank, isNew, staffPick, surf
     const [busy, setBusy] = useState(false);
     const [added, setAdded] = useState(false);
     const timer = useRef(0);
-    const flip = useRef(null); // the turning card; its first child is the cover that flies to the cart
+    const flip = useRef(null); // wraps the cover; its first child is the cover that flies to the cart
     useEffect(() => () => clearTimeout(timer.current), []);
 
     async function add() {
@@ -69,24 +69,10 @@ export default function BookCard({ book, index = 0, rank, isNew, staffPick, surf
                 to={to}
                 tabIndex={-1}
                 aria-hidden="true"
-                className={cn("group/cv dogear relative z-[2] block [perspective:900px]", SURFACE[surface])}
+                className={cn("dogear relative z-[2] block transition-transform duration-300 ease-out hover:scale-[1.06] group-focus-within/card:scale-[1.06] motion-reduce:transition-none", SURFACE[surface])}
             >
-                {/* the flip: the cover and its back face sit on one card that turns over */}
-                <div
-                    ref={flip}
-                    className={cn(
-                        "relative transition-transform duration-[600ms] ease-[cubic-bezier(.2,.7,.2,1)] [transform-style:preserve-3d]",
-                        "group-hover/cv:[transform:rotateY(180deg)] group-focus-within/card:[transform:rotateY(180deg)]",
-                        "motion-reduce:transition-none",
-                    )}
-                >
-                    <BookCover book={book} soldOut={soldOut} decorative className="[backface-visibility:hidden]" />
-                    <div className="absolute inset-0 flex flex-col gap-[7px] border-2.5 border-ink bg-card p-3.5 text-ink shadow-hard [backface-visibility:hidden] [transform:rotateY(180deg)]">
-                        <b className="line-clamp-2 font-display text-[15px] font-black leading-[1.1]">{book.title}</b>
-                        {book.rating > 0 && <span className="font-mono text-sm font-bold text-hot">★ {book.rating.toFixed(1)}</span>}
-                        <p className="line-clamp-6 font-serif text-base italic leading-[1.3]">{book.description}</p>
-                        <small className="mt-auto truncate font-mono text-xs text-mute">{book.authors?.join(", ")}</small>
-                    </div>
+                <div ref={flip} className="relative">
+                    <BookCover book={book} soldOut={soldOut} decorative />
                 </div>
                 {soldOut ? (
                     <span className="rstamp rstamp-sold">Sold out</span>

@@ -85,7 +85,7 @@ describe("BookCard quick add", () => {
         const { container } = show();
         await act(async () => fireEvent.click(button("Add to cart")));
         expect(flyToCart).toHaveBeenCalledTimes(1);
-        expect(flyToCart.mock.calls[0][0]).toBe(container.querySelector("div[class*='preserve-3d']").firstElementChild);
+        expect(flyToCart.mock.calls[0][0]).toBe(container.querySelector("a[aria-hidden] > div").firstElementChild);
     });
 
     it("does not fly anything when adding fails", async () => {

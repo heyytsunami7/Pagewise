@@ -36,7 +36,6 @@ describe("Footer", () => {
     it("shows this year's copyright and the closing folio", () => {
         show();
         expect(screen.getByText(`© ${new Date().getFullYear()} Pagewise.`)).toBeTruthy();
-        expect(screen.getByText("— the end —")).toBeTruthy();
     });
 
     it("hands onSubscribe to the email ticket", () => {

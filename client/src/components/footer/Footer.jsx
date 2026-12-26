@@ -69,7 +69,6 @@ export default function Footer({ onSubscribe }) {
                 </div>
                 <div className="mt-11 flex flex-wrap justify-between gap-2 border-t border-[#2a2a2a] pt-[18px] font-mono text-[12.5px] leading-[normal] text-[#8f8a83]">
                     <span>&copy; {new Date().getFullYear()} Pagewise.</span>
-                    <span className="font-serif text-[21px] font-semibold italic leading-[normal] text-[#d9d3cb]">— the end —</span>
                     <span>React · Express · MongoDB · Node</span>
                 </div>
             </div>

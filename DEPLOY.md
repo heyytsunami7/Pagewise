@@ -73,6 +73,21 @@ or orders of books already in the shop.
 - Server project → **Settings → Cron Jobs** → run `/cron/release-orders` by hand. It should answer
   200 (a 403 means `CRON_SECRET` is not set, a 401 means it does not match).
 
+## Keep it awake
+
+Atlas free clusters pause after about 60 days with no connections, and Vercel functions are slow on
+the first request after a quiet spell. `.github/workflows/keepalive.yml` calls the API's `/health`
+(which also checks the database) and the site every 10 minutes.
+
+1. In the GitHub repo open **Settings → Secrets and variables → Actions → Variables**.
+2. Add `API_URL` (the server project's address, no trailing slash) and, if you like, `SITE_URL`
+   (the client project's address).
+3. Run it once from the **Actions** tab (Keep alive → Run workflow). A red run means the site or the
+   database is down, and GitHub emails you.
+
+GitHub starts scheduled runs a few minutes late at busy times and switches them off after 60 days
+without any repo activity; a commit or a manual run turns them back on.
+
 ## Known limits
 
 - Razorpay is in test mode: no real money moves, and refunds for orders that timed out after payment

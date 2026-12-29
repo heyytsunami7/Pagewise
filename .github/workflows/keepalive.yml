@@ -1,0 +1,23 @@
+name: Keep alive
+
+# Pings the live site so the API stays warm and Atlas sees regular connections.
+# GitHub may start scheduled runs a few minutes late, and stops them after 60 days without repo activity.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 2
+    steps:
+      - name: Check the API and the site
+        env:
+          API_URL: ${{ vars.API_URL }}
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          test -n "$API_URL" || { echo "Set the API_URL repository variable"; exit 1; }
+          curl -fsS --retry 2 --max-time 30 "$API_URL/health"
+          echo
+          if [ -n "$SITE_URL" ]; then curl -fsS --retry 2 --max-time 30 -o /dev/null "$SITE_URL"; fi
